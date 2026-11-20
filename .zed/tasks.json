@@ -1,0 +1,33 @@
+[
+  {
+    "label": "roc: run",
+    "command": "roc",
+    "args": ["main.roc"],
+    "save": "all",
+    "reveal": "no_focus",
+    "allow_concurrent_runs": true
+  },
+  {
+    "label": "roc: check",
+    "command": "roc",
+    "args": ["check", "main.roc"],
+    "save": "all",
+    "reveal": "no_focus",
+    "allow_concurrent_runs": true
+  },
+  {
+    "label": "roc: test",
+    "command": "roc",
+    "args": ["test", "main.roc"],
+    "save": "all",
+    "reveal": "no_focus",
+    "allow_concurrent_runs": true
+  },
+  {
+    "label": "roc: fmt",
+    "command": "roc",
+    "args": ["fmt"],
+    "save": "all",
+    "reveal": "no_focus"
+  }
+]
