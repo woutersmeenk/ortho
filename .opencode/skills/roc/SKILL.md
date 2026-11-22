@@ -21,7 +21,7 @@ main! = |_args| {
 ```
 
 4. Verify in this order: `roc check main.roc`, `roc test` (top-level `expect`s), `roc fmt` (no config options), then `roc main.roc` or `roc build --opt=dev --output=my-app main.roc`. Roc may run and print diagnostics but still exit nonzero on type errors, so CI must use `roc check` rather than relying on the run's exit status.
-5. Look stdlib signatures up at <https://roc-lang.org/docs/main/>. The binary ships no stdlib source, so don't search the filesystem for it.
+5. Look stdlib signatures up at <https://roc-lang.org/docs/main/> and trust them; `roc check` is the truth. The binary ships no stdlib source, so don't search the filesystem for it. Don't probe APIs with throwaway files unless `roc check` reports an error.
 
 ## Current syntax
 
@@ -45,4 +45,4 @@ main! = |_args| {
 ## Before finishing
 
 - `roc check` and `roc test` are clean; the app header points at a real released bundle URL; `roc fmt` has been applied.
-- No effectful call was invented from memory: check the platform's API reference for its exact module and signature.
+- Effectful calls come from the platform's API reference, not memory; check it once and trust it. No extra API checks when `roc check` passes.
