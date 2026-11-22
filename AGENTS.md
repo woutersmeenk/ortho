@@ -17,7 +17,7 @@ roc main.roc                                  # run
 roc build --opt=dev --output=ortho main.roc   # build binary
 ```
 
-Order when verifying: `check` → `test` → `fmt`.
+Verify after changes with `roc check main.roc && roc test main.roc && roc fmt --check`.
 
 ## Gotchas
 

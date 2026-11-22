@@ -29,5 +29,12 @@
     "args": ["fmt"],
     "save": "all",
     "reveal": "no_focus"
+  },
+  {
+    "label": "roc: verify",
+    "command": "sh",
+    "args": ["-c", "roc check main.roc && roc test main.roc && roc fmt --check"],
+    "save": "all",
+    "reveal": "no_focus"
   }
 ]

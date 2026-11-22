@@ -21,6 +21,7 @@ main! = |_args| {
 ```
 
 4. Verify in this order: `roc check main.roc`, `roc test` (top-level `expect`s), `roc fmt` (no config options), then `roc main.roc` or `roc build --opt=dev --output=my-app main.roc`. Roc may run and print diagnostics but still exit nonzero on type errors, so CI must use `roc check` rather than relying on the run's exit status.
+5. Look stdlib signatures up at <https://roc-lang.org/docs/main/>. The binary ships no stdlib source, so don't search the filesystem for it.
 
 ## Current syntax
 
