@@ -26,7 +26,7 @@ Puzzle := {
 	cell_at : Puzzle, CellPos -> Try(Cell, [OutOfBounds])
 	cell_at = |puzzle, (x, y)|
 		if x < puzzle.width and y < puzzle.height {
-			List.get(puzzle.cells, y * puzzle.width + x)
+			puzzle.cells.get(y * puzzle.width + x)
 		} else {
 			Err(OutOfBounds)
 		}
@@ -49,32 +49,47 @@ Puzzle := {
 			(x2, y2),
 		]
 	}
-}
 
-check_neighbour_count : Puzzle -> Bool
-check_neighbour_count = |puzzle|
-	puzzle.clues
-		|> List.all(
+	check_neighbour_count : Puzzle -> Bool
+	check_neighbour_count = |puzzle|
+		puzzle.clues.all(
 			|clue|
 				match clue.type {
-					Filled(expected) =>
-						puzzle.neighbourhood(clue.pos)
-							|> List.count_if(|pos|
-								(puzzle.cell_at(pos) ?? { state: Unshaded }).state == Shaded)
-							== expected
+					Filled(expected) => {
+						positions = puzzle.neighbourhood(clue.pos)
+						shaded = positions.count_if(|pos|
+							(puzzle.cell_at(pos) ?? { state: Unshaded }).state == Shaded)
+						unknown = positions.count_if(|pos|
+							(puzzle.cell_at(pos) ?? { state: Unshaded }).state == Unknown)
+						shaded <= expected and expected <= shaded + unknown
+					}
 				},
 		)
 
-check_rule : Puzzle, Rule -> Bool
-check_rule = |puzzle, rule|
-	match rule {
-		NeighbourCount => check_neighbour_count(puzzle)
-	}
+	check_rule : Puzzle, Rule -> Bool
+	check_rule = |puzzle, rule|
+		match rule {
+			NeighbourCount => check_neighbour_count(puzzle)
+		}
 
-check : Puzzle -> Bool
-check = |puzzle|
-	puzzle.rules
-		|> List.all(|rule| check_rule(puzzle, rule))
+	check : Puzzle -> Bool
+	check = |puzzle| puzzle.rules.all(|rule| check_rule(puzzle, rule))
+
+	solve : Puzzle -> List(Puzzle)
+	solve = |puzzle|
+		match puzzle.cells.find_first_index(|cell| cell.state == Unknown) {
+			Err(NotFound) => if (check(puzzle)) [puzzle] else []
+			Ok(index) =>
+				[Shaded, Unshaded].join_map(
+					|state| {
+						cells = puzzle.cells.set(index, { state: state }) ?? crash "Unknown index ${index.to_str()}"
+						next = { ..puzzle, cells }
+						if (check(next)) solve(next) else []
+					},
+				)
+		}
+
+}
 
 main! = |_args| Ok({})
 
@@ -106,5 +121,30 @@ wrong = { ..puzzle, clues: [{ type: Filled(6), pos: (1, 1) }] }
 
 expect puzzle.cell_at((0, 0)) == Ok({ state: Shaded })
 expect puzzle.cell_at((3, 0)) == Err(OutOfBounds)
-expect check(puzzle) == Bool.True
-expect check(wrong) == Bool.False
+expect puzzle.check() == Bool.True
+expect wrong.check() == Bool.False
+
+# ...
+# 66.
+# ...
+# Solution:
+unsolved : Puzzle
+unsolved = {
+	width: 3,
+	height: 3,
+	cells: List.repeat({ state: Unknown }, 9),
+	clues: [
+		{ type: Filled(6), pos: (0, 1) },
+		{ type: Filled(6), pos: (1, 1) },
+	],
+	rules: [NeighbourCount],
+}
+
+expect unsolved.check() == Bool.True
+expect unsolved.solve().len() == 1
+expect unsolved.solve().all(Puzzle.check)
+expect unsolved.solve().map(|solution| solution.cells.map(|cell| cell.state)) == [
+	[Shaded, Shaded, Unshaded, Shaded, Shaded, Unshaded, Shaded, Shaded, Unshaded],
+]
+expect { ..unsolved, clues: unsolved.clues.append({ type: Filled(0), pos: (0, 2) }) }.solve().len() == 0
+expect { ..unsolved, clues: [{ type: Filled(6), pos: (0, 1) }] }.solve().len() == 8

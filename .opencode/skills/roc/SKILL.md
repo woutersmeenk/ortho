@@ -31,7 +31,7 @@ main! = |_args| {
 - Strings interpolate as `"Hello, ${name}"`; interpolated expressions must already be strings, so use `name.to_str()` for numbers. Booleans are `Bool.True` / `Bool.False`. Comments use `#`, doc comments `##`.
 - `if` is an expression and always needs `else`: `if str.is_empty() "n/a" else str`. Branches can be blocks.
 - Collections: lists `[1, 2, 3]`, tuples `("Roc", 1)`, records `{ name: "Sam", age: 30 }`. Copy a record with `{ ..person, age: 31 }`; destructure with `{ name, age } = person`.
-- Method calls are static dispatch: `animals.len()` is `List.len(animals)`. Use `|>` for ordinary functions in a pipeline.
+- Method calls are static dispatch: `animals.len()` is `List.len(animals)`. Do not use `|>` when static dispatch can be used; use `|>` for ordinary functions in a pipeline.
 - `match` does pattern matching on lists, records, tuples and tags, e.g. `match xs { [first, ..] => first, [] => 0 }`. Prefer explicit cases over `_ =>`: matches on known types are checked for exhaustiveness, and a redundant `_` warns. Patterns support `..`, `.. as tail`, literals and `if` guards; alternatives use `|`.
 - Tags make mixed lists possible: `[Bird("eagle"), Number(1)]`. `Try(a, b)` is shorthand for `[Ok(a), Err(b)]`; there is no null. Handle failures with `Ok(val) => ...` / `Err(Problem) => ...`, `.ok_or(fallback)`, `??` for a default, or `?` to early-return an `Err` from a `Try`-returning function.
 - Types are inferred; annotations are optional but checked. Write `name : Str`, `integers : List(I64)`, `average : Dec, Dec -> Dec`, `read! : Path => Try(Str, ReadErr)`. Lowercase type variables are generic; `where [a.to_str : a -> Str]` constrains a method. Use `:=` for a nominal type and `::` for an opaque one.
