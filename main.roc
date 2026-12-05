@@ -9,6 +9,8 @@ import Solver
 import View
 import Generator
 import pf.Path
+import pf.Random exposing [seed_u32!]
+import pf.Stdout
 
 main! : List(_) => Try({}, _)
 main! = |_args| {
@@ -42,6 +44,36 @@ main! = |_args| {
 		rules: [],
 	}
 
+	var $filled = puzzle
+	var $gen = Err(NotUnique)
+	seed = 345211
+	var $attempt = 0.U32
+
+	while True {
+		$attempt = $attempt + 1
+		$filled = Generator.random_fill({
+			width: 3,
+			height: 3,
+			seed: seed + $attempt,
+		})
+		$gen = Generator.generate_with_seed($filled, seed + $attempt)
+
+		match $gen {
+			Ok(_) => {
+				Stdout.line!("attempt ${$attempt.to_str()}: unique")?
+				break
+			}
+			Err(NotUnique) => {
+				Stdout.line!("attempt ${$attempt.to_str()}: not unique")?
+			}
+		}
+	}
+
+	gen = match $gen {
+		Ok(unique) => unique
+		Err(NotUnique) => crash "main: loop ended without a unique puzzle"
+	}
+
 	html =
 		\\<!doctype html>
 		\\<html>
@@ -54,6 +86,8 @@ main! = |_args| {
 		\\    <div style="width: 300px; height: 300px">
 		\\      ${View.to_svg(puzzle)}
 		\\      ${View.to_svg(example)}
+		\\      ${View.to_svg(gen)}
+		\\      ${View.to_svg($filled)}
 		\\    </div>
 		\\  </body>
 		\\</html>

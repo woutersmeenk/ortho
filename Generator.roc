@@ -4,16 +4,12 @@ import rand.Random
 import pf.Random as Pf exposing [seed_u32!]
 
 Generator :: [].{
-
-	## effectful entry point: draws a fresh seed and delegates to the pure core
 	generate! : Puzzle => Try(Puzzle, _)
 	generate! = |solved| {
-		seed = seed_u32!()?
-		Ok(generate_with_seed(solved, seed))
+		Ok(generate_with_seed(solved, seed_u32!()?)?)
 	}
 
-	## pure core: one clue per cell, then drop clues while the solution stays unique
-	generate_with_seed : Puzzle, U32 -> Puzzle
+	generate_with_seed : Puzzle, U32 -> Try(Puzzle, [NotUnique])
 	generate_with_seed = |solved, seed| {
 		clues = solved.cells.map_with_index(
 			|_, index| {
@@ -23,19 +19,22 @@ Generator :: [].{
 				{ type: Filled(shaded), pos: pos }
 			},
 		)
-		minimize(
-			{
-				..solved,
-				cells: List.repeat({ state: Unknown }, solved.cells.len()),
-				clues: clues,
-			},
-			Random.seed(seed),
-		)
+		clued = {
+			..solved,
+			cells: List.repeat({ state: Unknown }, solved.cells.len()),
+			clues: clues,
+		}
+		if Solver.solve(clued).len() == 1 {
+			Ok(minimize(clued, Random.seed(seed)))
+		} else {
+			Err(NotUnique)
+		}
 	}
 
-	## a fully solved grid with random cell states
-	random_solved : { width : U64, height : U64, seed : U32 } -> Puzzle
-	random_solved = |{ width, height, seed }| {
+	## a grid with random cell states
+	random_fill : { width : U64, height : U64, seed : U32 } -> Puzzle
+	random_fill = |{ width, height, seed }| {
+		cell_generator : Random.Generator(Puzzle.Cell)
 		cell_generator = Random.map(
 			Random.bool,
 			|shaded| if shaded {
@@ -48,13 +47,7 @@ Generator :: [].{
 			Random.seed(seed),
 			Random.list(cell_generator, width * height),
 		).value
-		{
-			width: width,
-			height: height,
-			cells: cells,
-			clues: [],
-			rules: [NeighbourCount],
-		}
+		{ width, height, cells, clues: [], rules: [NeighbourCount] }
 	}
 }
 
@@ -95,28 +88,54 @@ solved = {
 	rules: [NeighbourCount],
 }
 
-## the generated puzzle keeps exactly one solution
-expect Solver.solve(Generator.generate_with_seed(solved, 1)).len() == 1
+generated : Try(Puzzle, [NotUnique])
+generated = Generator.generate_with_seed(solved, 1)
 
-## the same seed generates the same puzzle
-expect Generator.generate_with_seed(solved, 1) == Generator.generate_with_seed(solved, 1)
+## the generated puzzle keeps exactly one solution
+expect {
+	puzzle = generated?
+	Solver.solve(puzzle).len() == 1
+}
 
 ## minimising keeps the clues a solver actually needs
-expect !Generator.generate_with_seed(solved, 1).clues.is_empty()
+expect {
+	puzzle = generated?
+	!puzzle.clues.is_empty()
+}
+
+## every clue counts the shaded neighbours in the solution
+expect {
+	puzzle = generated?
+	puzzle.clues.all(
+		|clue|
+			match clue.type {
+				Filled(count) =>
+					count == solved.neighbourhood(clue.pos).count_if(
+						|pos| solved.cell_at(pos).state == Shaded,
+					)
+			},
+	)
+}
 
 ## every remaining clue is needed for uniqueness
 expect {
-	generated = Generator.generate_with_seed(solved, 1)
-	generated.clues.all(
+	puzzle = generated?
+	puzzle.clues.all(
 		|clue| {
-			fewer = { ..generated, clues: generated.clues.keep_if(|c| c.pos != clue.pos) }
+			fewer = { ..puzzle, clues: puzzle.clues.keep_if(|c| c.pos != clue.pos) }
 			Solver.solve(fewer).len() != 1
 		},
 	)
 }
 
+## a solved state whose clues cannot be unique is rejected
+expect Generator.generate_with_seed(
+	Generator.random_fill({ width: 2, height: 2, seed: 32581 }),
+	1235,
+) == Err(NotUnique)
+
 random_puzzle : Puzzle
-random_puzzle = Generator.random_solved({ width: 3, height: 3, seed: 7 })
+random_puzzle = Generator.random_fill({ width: 3, height: 3, seed: 7 })
 
 ## a random solved state has no unknown cells
 expect random_puzzle.cells.all(|cell| cell.state != Unknown)
@@ -128,4 +147,4 @@ expect random_puzzle.width == 3
 expect random_puzzle.height == 3
 
 ## different seeds give different grids
-expect random_puzzle != Generator.random_solved({ width: 3, height: 3, seed: 8 })
+expect random_puzzle != Generator.random_fill({ width: 3, height: 3, seed: 8 })
