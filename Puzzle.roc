@@ -16,12 +16,12 @@ Puzzle := {
 
 	is_eq : _
 
-	cell_at : Puzzle, CellPos -> Try(Cell, [OutOfBounds])
+	cell_at : Puzzle, CellPos -> Cell
 	cell_at = |puzzle, (x, y)|
 		if x < puzzle.width and y < puzzle.height {
-			puzzle.cells.get(y * puzzle.width + x)
+			puzzle.cells.get(y * puzzle.width + x) ?? { state: Unshaded }
 		} else {
-			Err(OutOfBounds)
+			{ state: Unshaded }
 		}
 
 	neighbourhood : Puzzle, CellPos -> List(CellPos)
@@ -56,13 +56,13 @@ puzzle1 = {
 }
 
 # in-bounds lookup
-expect puzzle1.cell_at((0, 0)) == Ok({ state: Shaded })
+expect puzzle1.cell_at((0, 0)) == { state: Shaded }
 
-# x out of bounds
-expect puzzle1.cell_at((1, 0)) == Err(OutOfBounds)
+# x out of bounds defaults to unshaded
+expect puzzle1.cell_at((1, 0)) == { state: Unshaded }
 
-# y out of bounds
-expect puzzle1.cell_at((0, 1)) == Err(OutOfBounds)
+# y out of bounds defaults to unshaded
+expect puzzle1.cell_at((0, 1)) == { state: Unshaded }
 
 puzzle2 : Puzzle
 puzzle2 = {
@@ -79,10 +79,10 @@ puzzle2 = {
 }
 
 # row-major index across columns
-expect puzzle2.cell_at((1, 0)) == Ok({ state: Unshaded })
+expect puzzle2.cell_at((1, 0)) == { state: Unshaded }
 
 # row-major index across rows
-expect puzzle2.cell_at((0, 1)) == Ok({ state: Unknown })
+expect puzzle2.cell_at((0, 1)) == { state: Unknown }
 
 puzzle3 : Puzzle
 puzzle3 = {

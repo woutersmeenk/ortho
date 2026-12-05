@@ -17,9 +17,7 @@ check_neighbour_count = |puzzle|
 		|clue|
 			match clue.type {
 				Filled(expected) => {
-					states = puzzle.neighbourhood(clue.pos).map(
-						|pos| (puzzle.cell_at(pos) ?? { state: Unshaded }).state,
-					)
+					states = puzzle.neighbourhood(clue.pos).map(|pos| puzzle.cell_at(pos).state)
 					shaded = states.count_if(|state| state == Shaded)
 					unknown = states.count_if(|state| state == Unknown)
 					shaded <= expected and expected <= shaded + unknown
