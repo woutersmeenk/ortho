@@ -33,11 +33,72 @@ unsolved = {
 	rules: [NeighbourCount],
 }
 
+solved : Puzzle
+solved = {
+	..unsolved,
+	cells: [
+		{ state: Shaded },
+		{ state: Shaded },
+		{ state: Unshaded },
+		{ state: Shaded },
+		{ state: Shaded },
+		{ state: Unshaded },
+		{ state: Shaded },
+		{ state: Shaded },
+		{ state: Unshaded },
+	],
+}
+
+empty_clues : Puzzle
+empty_clues = {
+	width: 1,
+	height: 1,
+	cells: [{ state: Unknown }],
+	clues: [],
+	rules: [NeighbourCount],
+}
+
+mixed : Puzzle
+mixed = {
+	width: 2,
+	height: 1,
+	cells: [{ state: Shaded }, { state: Unknown }],
+	clues: [],
+	rules: [NeighbourCount],
+}
+
+# partial puzzle can still be satisfied
 expect check(unsolved) == Bool.True
+
+# unique solution
 expect Solver.solve(unsolved).len() == 1
+
+# solutions pass the checker
 expect Solver.solve(unsolved).all(check)
-expect Solver.solve(unsolved).map(|solution| solution.cells.map(|cell| cell.state)) == [
-	[Shaded, Shaded, Unshaded, Shaded, Shaded, Unshaded, Shaded, Shaded, Unshaded],
+
+# exact solution grid
+expect Solver.solve(unsolved) == [solved]
+
+# solved input returns itself
+expect Solver.solve(solved) == [solved]
+
+# solved input failing the clues has no solutions
+expect Solver.solve({ ..solved, clues: [{ type: Filled(9), pos: (1, 1) }] }) == []
+
+# no clues gives every cell state
+expect Solver.solve(empty_clues).len() == 2
+
+# unknown cells are filled around known ones
+expect Solver.solve(mixed) == [
+	{ ..mixed, cells: [{ state: Shaded }, { state: Shaded }] },
+	{ ..mixed, cells: [{ state: Shaded }, { state: Unshaded }] },
 ]
+
+# conflicting clue removes all solutions
 expect Solver.solve({ ..unsolved, clues: unsolved.clues.append({ type: Filled(0), pos: (0, 2) }) }).len() == 0
+
+# removing a clue leaves multiple solutions
 expect Solver.solve({ ..unsolved, clues: [{ type: Filled(6), pos: (0, 1) }] }).len() == 8
+
+# all relaxed solutions pass the checker
+expect Solver.solve({ ..unsolved, clues: [{ type: Filled(6), pos: (0, 1) }] }).all(check)

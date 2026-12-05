@@ -14,6 +14,8 @@ Puzzle := {
 	Clue := { type : [Filled(U64)], pos : CellPos }
 	Rule := [NeighbourCount]
 
+	is_eq : _
+
 	cell_at : Puzzle, CellPos -> Try(Cell, [OutOfBounds])
 	cell_at = |puzzle, (x, y)|
 		if x < puzzle.width and y < puzzle.height {
