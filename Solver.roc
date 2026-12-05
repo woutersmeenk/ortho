@@ -95,7 +95,10 @@ expect Solver.solve(mixed) == [
 ]
 
 # conflicting clue removes all solutions
-expect Solver.solve({ ..unsolved, clues: unsolved.clues.append({ type: Filled(0), pos: (0, 2) }) }).len() == 0
+expect Solver.solve({
+	..unsolved,
+	clues: unsolved.clues.append({ type: Filled(0), pos: (0, 2) }),
+}).len() == 0
 
 # removing a clue leaves multiple solutions
 expect Solver.solve({ ..unsolved, clues: [{ type: Filled(6), pos: (0, 1) }] }).len() == 8

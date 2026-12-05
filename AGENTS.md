@@ -4,7 +4,8 @@ Tiny Roc nightly CLI app on the `basic-cli` platform. Everything lives in `main.
 
 ## Style
 
-- Always as concise as possible without losing meaning. No needless explanation; let the code speak for itself.
+- Always as concise as possible without losing meaning. No needless
+  explanation; let the code speak for itself.
 - If there is nothing to explain, saying nothing is fine. The user will ask for explanations.
 
 ## Commands
@@ -21,8 +22,13 @@ Verify after changes with `roc check main.roc && roc test main.roc && roc fmt --
 
 ## Gotchas
 
-- Roc is a pre-1.0 nightly (`roc version` = nightly-2026-11-15-…). Old Roc code online (alpha-4) will not compile: `\x ->` is `|x|`, `when/is` is `match`, `List.walk` is `List.fold`.
-- The platform bundle URL + hash in `main.roc` is pinned; never invent or edit it. Bump only by copying a real release URL from roc-lang/basic-cli.
-- Load the repo skill `.opencode/skills/roc/SKILL.md` before writing Roc; it has current syntax and traps.
-- Version control is Jujutsu (colocated `.jj` + `.git`). Use `jj` (`jj st`, `jj diff`, `jj describe`), not raw `git`.
+- Roc is a pre-1.0 nightly (`roc version` = nightly-2026-11-15-…). Old Roc
+  code online (alpha-4) will not compile: `\x ->` is `|x|`, `when/is` is
+  `match`, `List.walk` is `List.fold`.
+- The platform bundle URL + hash in `main.roc` is pinned; never invent or
+  edit it. Bump only by copying a real release URL from roc-lang/basic-cli.
+- Load the repo skill `.opencode/skills/roc/SKILL.md` before writing Roc;
+  it has current syntax and traps.
+- Version control is Jujutsu (colocated `.jj` + `.git`). Use `jj`
+  (`jj st`, `jj diff`, `jj describe`), not raw `git`.
 - Zed tasks in `.zed/tasks.json` mirror the commands above.
