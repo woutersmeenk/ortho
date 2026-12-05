@@ -11,6 +11,9 @@ description: >-
 Roc is pre-1.0 and ships as nightlies. Work from the installed compiler and the platform's release
 docs, not from memorised syntax: much of the older Roc code online no longer compiles.
 
+Follow the [Roc style guide](references/roc-style-guide.md) when writing Roc. It is copied from a
+gist by lukewilliamboswell and goes beyond what the compiler enforces.
+
 ## Workflow
 
 1. Check `roc version`. If `roc` is missing, install the latest nightly from
