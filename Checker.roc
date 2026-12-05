@@ -5,11 +5,13 @@ Checker :: [].{
 	check = |puzzle| puzzle.rules.all(|rule| check_rule(puzzle, rule))
 }
 
+check_rule : Puzzle, Puzzle.Rule -> Bool
 check_rule = |puzzle, rule|
 	match rule {
 		NeighbourCount => check_neighbour_count(puzzle)
 	}
 
+check_neighbour_count : Puzzle -> Bool
 check_neighbour_count = |puzzle|
 	puzzle.clues.all(
 		|clue|
@@ -25,8 +27,8 @@ check_neighbour_count = |puzzle|
 			},
 	)
 
-example : Puzzle
-example = {
+puzzle : Puzzle
+puzzle = {
 	width: 1,
 	height: 1,
 	cells: [{ state: Shaded }],
@@ -34,30 +36,46 @@ example = {
 	rules: [NeighbourCount],
 }
 
-wrong : Puzzle
-wrong = { ..example, clues: [{ type: Filled(0), pos: (0, 0) }] }
+# exact shaded count
+expect Checker.check(puzzle) == Bool.True
 
-expect Checker.check(example) == Bool.True
-expect Checker.check(wrong) == Bool.False
-expect Checker.check({ ..example, cells: [{ state: Unknown }] }) == Bool.True
+# shaded count exceeds clue
+expect Checker.check({ ..puzzle, clues: [{ type: Filled(0), pos: (0, 0) }] }) == Bool.False
+
+# unknown cell can still satisfy clue
+expect Checker.check({ ..puzzle, cells: [{ state: Unknown }] }) == Bool.True
+
+# too few cells to reach clue
 expect Checker.check({
-	..example,
+	..puzzle,
 	width: 2,
 	height: 2,
 	cells: List.repeat({ state: Unknown }, 4),
 	clues: [{ type: Filled(5), pos: (0, 0) }],
 }) == Bool.False
-expect Checker.check({ ..example, cells: [{ state: Unknown }], clues: [{ type: Filled(2), pos: (0, 0) }] }) == Bool.False
+
+# clue exceeds reachable shaded count
 expect Checker.check({
-	..example,
+	..puzzle,
+	cells: [{ state: Unknown }],
+	clues: [{ type: Filled(2), pos: (0, 0) }],
+}) == Bool.False
+
+# zero clue on unshaded cell
+expect Checker.check({
+	..puzzle,
 	cells: [{ state: Unshaded }],
 	clues: [{ type: Filled(0), pos: (0, 0) }],
 }) == Bool.True
+
+# every clue must pass
 expect Checker.check({
-	..example,
+	..puzzle,
 	clues: [
 		{ type: Filled(1), pos: (0, 0) },
 		{ type: Filled(0), pos: (0, 0) },
 	],
 }) == Bool.False
-expect Checker.check({ ..example, clues: [] }) == Bool.True
+
+# no clues always passes
+expect Checker.check({ ..puzzle, clues: [] }) == Bool.True

@@ -39,32 +39,85 @@ Puzzle := {
 			(cx, y2),
 			(x2, y2),
 		]
+			.keep_if(|(x, y)| x < puzzle.width and y < puzzle.height)
 	}
 
 }
 
-example : Puzzle
-example = {
-	width: 3,
-	height: 3,
+puzzle1 : Puzzle
+puzzle1 = {
+	width: 1,
+	height: 1,
+	cells: [{ state: Shaded }],
+	clues: [],
+	rules: [],
+}
+
+# in-bounds lookup
+expect puzzle1.cell_at((0, 0)) == Ok({ state: Shaded })
+
+# x out of bounds
+expect puzzle1.cell_at((1, 0)) == Err(OutOfBounds)
+
+# y out of bounds
+expect puzzle1.cell_at((0, 1)) == Err(OutOfBounds)
+
+puzzle2 : Puzzle
+puzzle2 = {
+	width: 2,
+	height: 2,
 	cells: [
 		{ state: Shaded },
 		{ state: Unshaded },
-		{ state: Shaded },
-		{ state: Unshaded },
-		{ state: Shaded },
-		{ state: Unshaded },
-		{ state: Shaded },
-		{ state: Unshaded },
+		{ state: Unknown },
 		{ state: Shaded },
 	],
-	clues: [
-		{ type: Filled(2), pos: (0, 0) },
-		{ type: Filled(5), pos: (1, 1) },
-		{ type: Filled(2), pos: (2, 2) },
-	],
-	rules: [NeighbourCount],
+	clues: [],
+	rules: [],
 }
 
-expect example.cell_at((0, 0)) == Ok({ state: Shaded })
-expect example.cell_at((3, 0)) == Err(OutOfBounds)
+# row-major index across columns
+expect puzzle2.cell_at((1, 0)) == Ok({ state: Unshaded })
+
+# row-major index across rows
+expect puzzle2.cell_at((0, 1)) == Ok({ state: Unknown })
+
+puzzle3 : Puzzle
+puzzle3 = {
+	width: 3,
+	height: 3,
+	cells: List.repeat({ state: Unshaded }, 9),
+	clues: [],
+	rules: [],
+}
+
+# centre covers the whole grid
+expect puzzle3.neighbourhood((1, 1)) == [
+	(0, 0),
+	(1, 0),
+	(2, 0),
+	(0, 1),
+	(1, 1),
+	(2, 1),
+	(0, 2),
+	(1, 2),
+	(2, 2),
+]
+
+# corner keeps only in-grid cells
+expect puzzle3.neighbourhood((0, 0)) == [
+	(0, 0),
+	(1, 0),
+	(0, 1),
+	(1, 1),
+]
+
+# right edge keeps only in-grid cells
+expect puzzle3.neighbourhood((2, 1)) == [
+	(1, 0),
+	(2, 0),
+	(1, 1),
+	(2, 1),
+	(1, 2),
+	(2, 2),
+]
