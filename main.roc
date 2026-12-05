@@ -6,6 +6,7 @@ import Solver
 import View
 import pf.Path
 
+main! : List(_) => Try({}, _)
 main! = |_args| {
 	puzzle : Puzzle
 	puzzle = {
@@ -13,8 +14,8 @@ main! = |_args| {
 		height: 3,
 		cells: List.repeat({ state: Unknown }, 9),
 		clues: [
-			{ type: Filled(6), pos: (0, 1) },
-			{ type: Filled(6), pos: (1, 1) },
+			{ type: Filled(6), pos: { x: 0, y: 1 } },
+			{ type: Filled(6), pos: { x: 1, y: 1 } },
 		],
 		rules: [NeighbourCount],
 	}
@@ -30,9 +31,9 @@ main! = |_args| {
 			{ state: Shaded },
 		],
 		clues: [
-			{ type: Filled(1), pos: (0, 0) },
-			{ type: Filled(2), pos: (1, 0) },
-			{ type: Filled(3), pos: (0, 1) },
+			{ type: Filled(1), pos: { x: 0, y: 0 } },
+			{ type: Filled(2), pos: { x: 1, y: 0 } },
+			{ type: Filled(3), pos: { x: 0, y: 1 } },
 		],
 		rules: [],
 	}

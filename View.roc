@@ -26,8 +26,9 @@ View :: [].{
 		)
 		texts = puzzle.clues.map(
 			|clue| {
-				(x, y) = clue.pos
-				state = puzzle.cell_at((x, y)).state
+				x = clue.pos.x.to_dec() + 0.5
+				y = clue.pos.y.to_dec() + 0.5
+				state = puzzle.cell_at(clue.pos).state
 				fill = match state {
 					Shaded => "white"
 					Unshaded | Unknown => "black"
@@ -35,16 +36,14 @@ View :: [].{
 				number = match clue.type {
 					Filled(n) => n.to_str()
 				}
-				cx = x.to_dec() + 0.5
-				cy = y.to_dec() + 0.5
-				\\  <text x="${cx.to_str()}" y="${cy.to_str()}" font-size="${font_size.to_str()}"
+				\\  <text x="${x.to_str()}" y="${y.to_str()}" font-size="${font_size.to_str()}"
 				\\    font-family="monospace" text-anchor="middle" dominant-baseline="central"
 				\\    fill="${fill}">${number}</text>
 			},
 		)
 		\\<svg xmlns="http://www.w3.org/2000/svg"
 		\\  viewBox="${min.to_str()} ${min.to_str()} ${view_width.to_str()} ${view_height.to_str()}">
-		\\${Str.join_with(List.concat(rects, texts), "\n")}
+		\\${Str.join_with(rects.concat(texts), "\n")}
 		\\</svg>
 	}
 }

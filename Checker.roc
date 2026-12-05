@@ -1,18 +1,17 @@
 import Puzzle
 
 Checker :: [].{
-	check : Puzzle -> Bool
-	check = |puzzle| puzzle.rules.all(|rule| check_rule(puzzle, rule))
+	is_valid : Puzzle -> Bool
+	is_valid = |puzzle|
+		puzzle.rules.all(
+			|rule| match rule {
+				NeighbourCount => is_neighbour_count_valid(puzzle)
+			},
+		)
 }
 
-check_rule : Puzzle, Puzzle.Rule -> Bool
-check_rule = |puzzle, rule|
-	match rule {
-		NeighbourCount => check_neighbour_count(puzzle)
-	}
-
-check_neighbour_count : Puzzle -> Bool
-check_neighbour_count = |puzzle|
+is_neighbour_count_valid : Puzzle -> Bool
+is_neighbour_count_valid = |puzzle|
 	puzzle.clues.all(
 		|clue|
 			match clue.type {
@@ -30,50 +29,53 @@ puzzle = {
 	width: 1,
 	height: 1,
 	cells: [{ state: Shaded }],
-	clues: [{ type: Filled(1), pos: (0, 0) }],
+	clues: [{ type: Filled(1), pos: { x: 0, y: 0 } }],
 	rules: [NeighbourCount],
 }
 
-# exact shaded count
-expect Checker.check(puzzle) == Bool.True
+## exact shaded count
+expect Checker.is_valid(puzzle) == Bool.True
 
-# shaded count exceeds clue
-expect Checker.check({ ..puzzle, clues: [{ type: Filled(0), pos: (0, 0) }] }) == Bool.False
+## shaded count exceeds clue
+expect Checker.is_valid({
+	..puzzle,
+	clues: [{ type: Filled(0), pos: { x: 0, y: 0 } }],
+}) == Bool.False
 
-# unknown cell can still satisfy clue
-expect Checker.check({ ..puzzle, cells: [{ state: Unknown }] }) == Bool.True
+## unknown cell can still satisfy clue
+expect Checker.is_valid({ ..puzzle, cells: [{ state: Unknown }] }) == Bool.True
 
-# too few cells to reach clue
-expect Checker.check({
+## too few cells to reach clue
+expect Checker.is_valid({
 	..puzzle,
 	width: 2,
 	height: 2,
 	cells: List.repeat({ state: Unknown }, 4),
-	clues: [{ type: Filled(5), pos: (0, 0) }],
+	clues: [{ type: Filled(5), pos: { x: 0, y: 0 } }],
 }) == Bool.False
 
-# clue exceeds reachable shaded count
-expect Checker.check({
+## clue exceeds reachable shaded count
+expect Checker.is_valid({
 	..puzzle,
 	cells: [{ state: Unknown }],
-	clues: [{ type: Filled(2), pos: (0, 0) }],
+	clues: [{ type: Filled(2), pos: { x: 0, y: 0 } }],
 }) == Bool.False
 
-# zero clue on unshaded cell
-expect Checker.check({
+## zero clue on unshaded cell
+expect Checker.is_valid({
 	..puzzle,
 	cells: [{ state: Unshaded }],
-	clues: [{ type: Filled(0), pos: (0, 0) }],
+	clues: [{ type: Filled(0), pos: { x: 0, y: 0 } }],
 }) == Bool.True
 
-# every clue must pass
-expect Checker.check({
+## every clue must pass
+expect Checker.is_valid({
 	..puzzle,
 	clues: [
-		{ type: Filled(1), pos: (0, 0) },
-		{ type: Filled(0), pos: (0, 0) },
+		{ type: Filled(1), pos: { x: 0, y: 0 } },
+		{ type: Filled(0), pos: { x: 0, y: 0 } },
 	],
 }) == Bool.False
 
-# no clues always passes
-expect Checker.check({ ..puzzle, clues: [] }) == Bool.True
+## no clues always passes
+expect Checker.is_valid({ ..puzzle, clues: [] }) == Bool.True

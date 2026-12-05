@@ -1,9 +1,3 @@
-CellState : [Shaded, Unshaded, Unknown]
-
-Cell : { state : CellState }
-
-CellPos : (U64, U64)
-
 Puzzle := {
 	width : U64,
 	height : U64,
@@ -11,39 +5,44 @@ Puzzle := {
 	clues : List(Clue),
 	rules : List(Rule),
 }.{
+	CellState : [Shaded, Unshaded, Unknown]
+
+	Cell : { state : CellState }
+
+	CellPos : { x : U64, y : U64 }
+
 	Clue := { type : [Filled(U64)], pos : CellPos }
 	Rule := [NeighbourCount]
 
 	is_eq : _
 
 	cell_at : Puzzle, CellPos -> Cell
-	cell_at = |puzzle, (x, y)|
-		if x < puzzle.width and y < puzzle.height {
-			puzzle.cells.get(y * puzzle.width + x) ?? { state: Unshaded }
+	cell_at = |puzzle, pos|
+		if pos.x < puzzle.width and pos.y < puzzle.height {
+			puzzle.cells.get(pos.y * puzzle.width + pos.x) ?? { state: Unshaded }
 		} else {
 			{ state: Unshaded }
 		}
 
 	neighbourhood : Puzzle, CellPos -> List(CellPos)
-	neighbourhood = |puzzle, (cx, cy)| {
-		x0 = cx.minus_try(1) ?? puzzle.width
-		x2 = cx.plus_try(1) ?? puzzle.width
-		y0 = cy.minus_try(1) ?? puzzle.height
-		y2 = cy.plus_try(1) ?? puzzle.height
+	neighbourhood = |puzzle, pos| {
+		x0 = pos.x.minus_try(1) ?? puzzle.width
+		x2 = pos.x.plus_try(1) ?? puzzle.width
+		y0 = pos.y.minus_try(1) ?? puzzle.height
+		y2 = pos.y.plus_try(1) ?? puzzle.height
 		[
-			(x0, y0),
-			(cx, y0),
-			(x2, y0),
-			(x0, cy),
-			(cx, cy),
-			(x2, cy),
-			(x0, y2),
-			(cx, y2),
-			(x2, y2),
+			{ x: x0, y: y0 },
+			{ x: pos.x, y: y0 },
+			{ x: x2, y: y0 },
+			{ x: x0, y: pos.y },
+			{ x: pos.x, y: pos.y },
+			{ x: x2, y: pos.y },
+			{ x: x0, y: y2 },
+			{ x: pos.x, y: y2 },
+			{ x: x2, y: y2 },
 		]
-			.keep_if(|(x, y)| x < puzzle.width and y < puzzle.height)
+			.keep_if(|p| p.x < puzzle.width and p.y < puzzle.height)
 	}
-
 }
 
 puzzle1 : Puzzle
@@ -55,14 +54,14 @@ puzzle1 = {
 	rules: [],
 }
 
-# in-bounds lookup
-expect puzzle1.cell_at((0, 0)) == { state: Shaded }
+## in-bounds lookup
+expect puzzle1.cell_at({ x: 0, y: 0 }) == { state: Shaded }
 
-# x out of bounds defaults to unshaded
-expect puzzle1.cell_at((1, 0)) == { state: Unshaded }
+## x out of bounds defaults to unshaded
+expect puzzle1.cell_at({ x: 1, y: 0 }) == { state: Unshaded }
 
-# y out of bounds defaults to unshaded
-expect puzzle1.cell_at((0, 1)) == { state: Unshaded }
+## y out of bounds defaults to unshaded
+expect puzzle1.cell_at({ x: 0, y: 1 }) == { state: Unshaded }
 
 puzzle2 : Puzzle
 puzzle2 = {
@@ -78,11 +77,11 @@ puzzle2 = {
 	rules: [],
 }
 
-# row-major index across columns
-expect puzzle2.cell_at((1, 0)) == { state: Unshaded }
+## row-major index across columns
+expect puzzle2.cell_at({ x: 1, y: 0 }) == { state: Unshaded }
 
-# row-major index across rows
-expect puzzle2.cell_at((0, 1)) == { state: Unknown }
+## row-major index across rows
+expect puzzle2.cell_at({ x: 0, y: 1 }) == { state: Unknown }
 
 puzzle3 : Puzzle
 puzzle3 = {
@@ -93,33 +92,33 @@ puzzle3 = {
 	rules: [],
 }
 
-# centre covers the whole grid
-expect puzzle3.neighbourhood((1, 1)) == [
-	(0, 0),
-	(1, 0),
-	(2, 0),
-	(0, 1),
-	(1, 1),
-	(2, 1),
-	(0, 2),
-	(1, 2),
-	(2, 2),
+## centre covers the whole grid
+expect puzzle3.neighbourhood({ x: 1, y: 1 }) == [
+	{ x: 0, y: 0 },
+	{ x: 1, y: 0 },
+	{ x: 2, y: 0 },
+	{ x: 0, y: 1 },
+	{ x: 1, y: 1 },
+	{ x: 2, y: 1 },
+	{ x: 0, y: 2 },
+	{ x: 1, y: 2 },
+	{ x: 2, y: 2 },
 ]
 
-# corner keeps only in-grid cells
-expect puzzle3.neighbourhood((0, 0)) == [
-	(0, 0),
-	(1, 0),
-	(0, 1),
-	(1, 1),
+## corner keeps only in-grid cells
+expect puzzle3.neighbourhood({ x: 0, y: 0 }) == [
+	{ x: 0, y: 0 },
+	{ x: 1, y: 0 },
+	{ x: 0, y: 1 },
+	{ x: 1, y: 1 },
 ]
 
-# right edge keeps only in-grid cells
-expect puzzle3.neighbourhood((2, 1)) == [
-	(1, 0),
-	(2, 0),
-	(1, 1),
-	(2, 1),
-	(1, 2),
-	(2, 2),
+## right edge keeps only in-grid cells
+expect puzzle3.neighbourhood({ x: 2, y: 1 }) == [
+	{ x: 1, y: 0 },
+	{ x: 2, y: 0 },
+	{ x: 1, y: 1 },
+	{ x: 2, y: 1 },
+	{ x: 1, y: 2 },
+	{ x: 2, y: 2 },
 ]
