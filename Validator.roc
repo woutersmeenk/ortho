@@ -1,6 +1,6 @@
 import Puzzle
 
-Checker :: [].{
+Validator :: [].{
 	is_valid : Puzzle -> Bool
 	is_valid = |puzzle|
 		puzzle.rules.all(
@@ -34,19 +34,19 @@ puzzle = {
 }
 
 ## exact shaded count
-expect Checker.is_valid(puzzle) == Bool.True
+expect Validator.is_valid(puzzle) == Bool.True
 
 ## shaded count exceeds clue
-expect Checker.is_valid({
+expect Validator.is_valid({
 	..puzzle,
 	clues: [{ type: Filled(0), pos: { x: 0, y: 0 } }],
 }) == Bool.False
 
 ## unknown cell can still satisfy clue
-expect Checker.is_valid({ ..puzzle, cells: [{ state: Unknown }] }) == Bool.True
+expect Validator.is_valid({ ..puzzle, cells: [{ state: Unknown }] }) == Bool.True
 
 ## too few cells to reach clue
-expect Checker.is_valid({
+expect Validator.is_valid({
 	..puzzle,
 	width: 2,
 	height: 2,
@@ -55,21 +55,21 @@ expect Checker.is_valid({
 }) == Bool.False
 
 ## clue exceeds reachable shaded count
-expect Checker.is_valid({
+expect Validator.is_valid({
 	..puzzle,
 	cells: [{ state: Unknown }],
 	clues: [{ type: Filled(2), pos: { x: 0, y: 0 } }],
 }) == Bool.False
 
 ## zero clue on unshaded cell
-expect Checker.is_valid({
+expect Validator.is_valid({
 	..puzzle,
 	cells: [{ state: Unshaded }],
 	clues: [{ type: Filled(0), pos: { x: 0, y: 0 } }],
 }) == Bool.True
 
 ## every clue must pass
-expect Checker.is_valid({
+expect Validator.is_valid({
 	..puzzle,
 	clues: [
 		{ type: Filled(1), pos: { x: 0, y: 0 } },
@@ -78,4 +78,4 @@ expect Checker.is_valid({
 }) == Bool.False
 
 ## no clues always passes
-expect Checker.is_valid({ ..puzzle, clues: [] }) == Bool.True
+expect Validator.is_valid({ ..puzzle, clues: [] }) == Bool.True

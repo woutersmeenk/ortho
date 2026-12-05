@@ -1,5 +1,5 @@
 import Puzzle
-import Checker exposing [is_valid]
+import Validator exposing [is_valid]
 
 Solver :: [].{
 	solve : Puzzle -> List(Puzzle)
