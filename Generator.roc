@@ -24,7 +24,7 @@ Generator :: [].{
 			cells: List.repeat({ state: Unknown }, solved.cells.len()),
 			clues: clues,
 		}
-		if Solver.solve(clued).len() == 1 {
+		if is_unique(clued) {
 			Ok(minimize(clued, Random.seed(seed)))
 		} else {
 			Err(NotUnique)
@@ -51,6 +51,14 @@ Generator :: [].{
 	}
 }
 
+## a puzzle with exactly one solution
+is_unique : Puzzle -> Bool
+is_unique = |puzzle|
+	match Solver.solve(puzzle) {
+		Solution(_) => Bool.True
+		MultipleSolutions | NoSolution => Bool.False
+	}
+
 ## try every clue once in random order: a clue that breaks uniqueness now can
 ## only break it more once other clues are removed, so a single pass is enough
 minimize : Puzzle, Random.State -> Puzzle
@@ -60,7 +68,7 @@ minimize = |puzzle, state| {
 		puzzle,
 		|current, clue| {
 			candidate = { ..current, clues: current.clues.keep_if(|c| c.pos != clue.pos) }
-			if Solver.solve(candidate).len() == 1 {
+			if is_unique(candidate) {
 				candidate
 			} else {
 				current
@@ -94,7 +102,7 @@ generated = Generator.generate_with_seed(solved, 1)
 ## the generated puzzle keeps exactly one solution
 expect {
 	puzzle = generated?
-	Solver.solve(puzzle).len() == 1
+	is_unique(puzzle)
 }
 
 ## minimising keeps the clues a solver actually needs
@@ -123,7 +131,7 @@ expect {
 	puzzle.clues.all(
 		|clue| {
 			fewer = { ..puzzle, clues: puzzle.clues.keep_if(|c| c.pos != clue.pos) }
-			Solver.solve(fewer).len() != 1
+			!is_unique(fewer)
 		},
 	)
 }

@@ -2,20 +2,34 @@ import Puzzle
 import Validator exposing [is_valid]
 
 Solver :: [].{
-	solve : Puzzle -> List(Puzzle)
+	solve : Puzzle -> [Solution(Puzzle), MultipleSolutions, NoSolution]
 	solve = |puzzle|
-		match puzzle.cells.find_first_index(|cell| cell.state == Unknown) {
-			Err(NotFound) => if (is_valid(puzzle)) [puzzle] else []
-			Ok(index) =>
-				[Shaded, Unshaded].join_map(
-					|state| {
-						cells = puzzle.cells.set(index, { state: state }) ?? crash "Unknown index ${index.to_str()}"
-						next = { ..puzzle, cells }
-						if (is_valid(next)) solve(next) else []
-					},
-				)
+		match solutions(puzzle) {
+			[] => NoSolution
+			[found] => Solution(found)
+			[_, _, ..] => MultipleSolutions
 		}
 }
+
+# stops at two solutions, enough to tell unique from ambiguous
+solutions : Puzzle -> List(Puzzle)
+solutions = |puzzle|
+	match puzzle.cells.find_first_index(|cell| cell.state == Unknown) {
+		Err(NotFound) => if (is_valid(puzzle)) [puzzle] else []
+		Ok(index) =>
+			[Shaded, Unshaded].fold(
+				[],
+				|found, state| {
+					if found.len() == 2 {
+						found
+					} else {
+						cells = puzzle.cells.set(index, { state: state }) ?? crash "Unknown index ${index.to_str()}"
+						next = { ..puzzle, cells }
+						if (is_valid(next)) found.concat(solutions(next)) else found
+					}
+				},
+			)
+	}
 
 # ...
 # 66.
@@ -53,19 +67,13 @@ solved = {
 expect is_valid(unsolved) == Bool.True
 
 ## unique solution
-expect Solver.solve(unsolved).len() == 1
-
-## solutions pass the checker
-expect Solver.solve(unsolved).all(is_valid)
-
-## exact solution grid
-expect Solver.solve(unsolved) == [solved]
+expect Solver.solve(unsolved) == Solution(solved)
 
 ## solved input returns itself
-expect Solver.solve(solved) == [solved]
+expect Solver.solve(solved) == Solution(solved)
 
 ## solved input failing the clues has no solutions
-expect Solver.solve({ ..solved, clues: [{ type: Filled(9), pos: { x: 1, y: 1 } }] }) == []
+expect Solver.solve({ ..solved, clues: [{ type: Filled(9), pos: { x: 1, y: 1 } }] }) == NoSolution
 
 empty_clues : Puzzle
 empty_clues = {
@@ -77,7 +85,7 @@ empty_clues = {
 }
 
 ## no clues gives every cell state
-expect Solver.solve(empty_clues).len() == 2
+expect Solver.solve(empty_clues) == MultipleSolutions
 
 mixed : Puzzle
 mixed = {
@@ -89,22 +97,16 @@ mixed = {
 }
 
 ## unknown cells are filled around known ones
-expect Solver.solve(mixed) == [
-	{ ..mixed, cells: [{ state: Shaded }, { state: Shaded }] },
-	{ ..mixed, cells: [{ state: Shaded }, { state: Unshaded }] },
-]
+expect Solver.solve(mixed) == MultipleSolutions
 
 ## conflicting clue removes all solutions
 expect Solver.solve({
 	..unsolved,
 	clues: unsolved.clues.append({ type: Filled(0), pos: { x: 0, y: 2 } }),
-}).len() == 0
+}) == NoSolution
 
 ## removing a clue leaves multiple solutions
-expect Solver.solve({ ..unsolved, clues: [{ type: Filled(6), pos: { x: 0, y: 1 } }] }).len() == 8
-
-## all relaxed solutions pass the checker
-expect Solver.solve({ ..unsolved, clues: [{ type: Filled(6), pos: { x: 0, y: 1 } }] }).all(is_valid)
+expect Solver.solve({ ..unsolved, clues: [{ type: Filled(6), pos: { x: 0, y: 1 } }] }) == MultipleSolutions
 
 example : Puzzle
 example = {
@@ -120,4 +122,4 @@ example = {
 	rules: [NeighbourCount],
 }
 
-expect Solver.solve(example).len() == 4
+expect Solver.solve(example) == MultipleSolutions
