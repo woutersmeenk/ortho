@@ -47,7 +47,7 @@ Generator :: [].{
 			Random.seed(seed),
 			Random.list(cell_generator, width * height),
 		).value
-		{ width, height, cells, clues: [], rules: [NeighbourCount] }
+		{ width, height, cells, clues: [], rules: [NeighbourCount, ShadedConnected] }
 	}
 }
 
@@ -93,7 +93,7 @@ solved = {
 		{ state: Unshaded },
 	],
 	clues: [],
-	rules: [NeighbourCount],
+	rules: [NeighbourCount, ShadedConnected],
 }
 
 generated : Try(Puzzle, [NotUnique])

@@ -12,7 +12,7 @@ Puzzle := {
 	CellPos : { x : U64, y : U64 }
 
 	Clue := { type : [Filled(U64)], pos : CellPos }
-	Rule := [NeighbourCount]
+	Rule := [NeighbourCount, ShadedConnected]
 
 	is_eq : _
 

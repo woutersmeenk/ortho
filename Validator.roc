@@ -6,6 +6,7 @@ Validator :: [].{
 		puzzle.rules.all(
 			|rule| match rule {
 				NeighbourCount => is_neighbour_count_valid(puzzle)
+				ShadedConnected => is_shaded_connected(puzzle)
 			},
 		)
 }
@@ -23,6 +24,41 @@ is_neighbour_count_valid = |puzzle|
 				}
 			},
 	)
+
+# unknowns may become shaded, so they bridge; unshaded cells block
+is_shaded_connected : Puzzle -> Bool
+is_shaded_connected = |puzzle|
+	match puzzle.cells.find_first_index(|cell| cell.state == Shaded) {
+		Err(NotFound) => Bool.True
+		Ok(start) => {
+			reached = reach_shaded(puzzle, [start], [start])
+			reached_shaded = puzzle.cells.map_with_index(
+				|cell, index| cell.state == Shaded and reached.contains(index),
+			).count_if(|connected| connected)
+			reached_shaded == puzzle.cells.count_if(|cell| cell.state == Shaded)
+		}
+	}
+
+reach_shaded : Puzzle, List(U64), List(U64) -> List(U64)
+reach_shaded = |puzzle, pending, seen|
+	match pending.last() {
+		Err(ListWasEmpty) => seen
+		Ok(index) => {
+			x = index.rem_by(puzzle.width)
+			y = index.div_by(puzzle.width)
+			neighbours = [
+				{ x: x.minus_try(1) ?? puzzle.width, y },
+				{ x: x.plus_try(1) ?? puzzle.width, y },
+				{ x, y: y.minus_try(1) ?? puzzle.height },
+				{ x, y: y.plus_try(1) ?? puzzle.height },
+			]
+			fresh = neighbours
+				.keep_if(|pos| puzzle.cell_at(pos).state != Unshaded)
+				.map(|pos| pos.y * puzzle.width + pos.x)
+				.keep_if(|next| !seen.contains(next))
+			reach_shaded(puzzle, pending.drop_last(1).concat(fresh), seen.concat(fresh))
+		}
+	}
 
 puzzle : Puzzle
 puzzle = {
@@ -79,3 +115,63 @@ expect Validator.is_valid({
 
 ## no clues always passes
 expect Validator.is_valid({ ..puzzle, clues: [] }) == Bool.True
+
+connected : Puzzle
+connected = {
+	width: 2,
+	height: 2,
+	cells: [
+		{ state: Shaded },
+		{ state: Shaded },
+		{ state: Shaded },
+		{ state: Unshaded },
+	],
+	clues: [],
+	rules: [ShadedConnected],
+}
+
+## orthogonally connected shaded cells pass
+expect Validator.is_valid(connected) == Bool.True
+
+## diagonal contact does not connect shaded cells
+expect Validator.is_valid({
+	..connected,
+	cells: [
+		{ state: Shaded },
+		{ state: Unshaded },
+		{ state: Unshaded },
+		{ state: Shaded },
+	],
+}) == Bool.False
+
+## no shaded cells are connected
+expect Validator.is_valid({
+	..connected,
+	cells: List.repeat({ state: Unshaded }, 4),
+}) == Bool.True
+
+## unknowns may still join separate shaded cells
+expect Validator.is_valid({
+	..connected,
+	width: 3,
+	height: 1,
+	cells: [{ state: Shaded }, { state: Unknown }, { state: Shaded }],
+}) == Bool.True
+
+## an unreachable shaded cell fails even with unknowns around
+expect Validator.is_valid({
+	..connected,
+	width: 3,
+	height: 3,
+	cells: [
+		{ state: Shaded },
+		{ state: Unshaded },
+		{ state: Shaded },
+		{ state: Unshaded },
+		{ state: Unknown },
+		{ state: Unshaded },
+		{ state: Unshaded },
+		{ state: Unshaded },
+		{ state: Unshaded },
+	],
+}) == Bool.False
