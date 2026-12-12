@@ -2,6 +2,10 @@
 
 Tiny Roc nightly CLI app on the `basic-cli` platform. Everything lives in `main.roc`.
 
+## Skills
+
+- Load the `roc` skill (`.opencode/skills/roc/SKILL.md`) before writing Roc; it has current syntax and traps.
+
 ## Style
 
 - Always as concise as possible without losing meaning. No needless
@@ -27,8 +31,6 @@ Verify after changes with `roc check main.roc && roc test main.roc && roc fmt --
   `match`, `List.walk` is `List.fold`.
 - The platform bundle URL + hash in `main.roc` is pinned; never invent or
   edit it. Bump only by copying a real release URL from roc-lang/basic-cli.
-- Load the repo skill `.opencode/skills/roc/SKILL.md` before writing Roc;
-  it has current syntax and traps.
 - Version control is Jujutsu (colocated `.jj` + `.git`). Use `jj`
   (`jj st`, `jj diff`, `jj describe`), not raw `git`.
 - Zed tasks in `.zed/tasks.json` mirror the commands above.
