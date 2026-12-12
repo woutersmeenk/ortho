@@ -2,7 +2,7 @@ import Puzzle
 import Validator exposing [is_valid]
 
 Solver :: [].{
-	Strategy : [FillClues, BruteForce]
+	Strategy : [FillClues, ConnectShaded, BruteForce]
 
 	default_strategies : List(Strategy)
 	default_strategies = [FillClues, BruteForce]
@@ -36,6 +36,7 @@ search = |puzzle, { strategies, used_strategies }|
 				candidates = match strategy {
 					BruteForce => brute_force(puzzle)
 					FillClues => fill_clue(puzzle)
+					ConnectShaded => connect_shaded(puzzle)
 				}
 
 				if candidates.is_empty() {
@@ -118,6 +119,89 @@ fill_clue = |puzzle|
 		},
 	)
 
+# all shaded cells must connect: a blob whose only exit is one unknown cell
+# must grow through it, since every other neighbour is unshaded for good
+connect_shaded : Puzzle -> List(Puzzle)
+connect_shaded = |puzzle| {
+	shaded = puzzle.cells
+		.map_with_index(|cell, index| { state: cell.state, index })
+		.keep_if(|cell| cell.state == Shaded)
+		.map(|cell| { x: cell.index.rem_by(puzzle.width), y: cell.index.div_by(puzzle.width) })
+	components = shaded_components(puzzle, shaded, [], [])
+	if components.len() < 2 {
+		[]
+	} else {
+		forced = components.fold(
+			[],
+			|acc, component| {
+				exits = component.fold(
+					[],
+					|found, pos| {
+						orthogonal(puzzle, pos).fold(
+							found,
+							|unique, next| {
+								if puzzle.cell_at(next).state == Unknown and !unique.contains(next) {
+									unique.append(next)
+								} else {
+									unique
+								}
+							},
+						)
+					},
+				)
+				if exits.len() == 1 {
+					acc.concat(exits.keep_if(|pos| !acc.contains(pos)))
+				} else {
+					acc
+				}
+			},
+		)
+		if forced.is_empty() {
+			[]
+		} else {
+			cells = forced.fold(
+				puzzle.cells,
+				|current, pos| {
+					index = pos.y * puzzle.width + pos.x
+					current.set(index, { state: Shaded }) ?? crash "Solver.connect_shaded: clue outside grid"
+				},
+			)
+			[{ ..puzzle, cells }].keep_if(is_valid)
+		}
+	}
+}
+
+orthogonal : Puzzle, Puzzle.CellPos -> List(Puzzle.CellPos)
+orthogonal = |puzzle, pos|
+	puzzle.neighbourhood(pos).keep_if(
+		|next| next != pos and (next.x == pos.x or next.y == pos.y),
+	)
+
+shaded_components : Puzzle, List(Puzzle.CellPos), List(Puzzle.CellPos), List(List(Puzzle.CellPos)) -> List(List(Puzzle.CellPos))
+shaded_components = |puzzle, remaining, seen, acc|
+	match remaining {
+		[] => acc
+		[pos, .. as rest] =>
+			if seen.contains(pos) {
+				shaded_components(puzzle, rest, seen, acc)
+			} else {
+				component = shaded_component(puzzle, [pos], [pos])
+				shaded_components(puzzle, rest, seen.concat(component), acc.append(component))
+			}
+	}
+
+shaded_component : Puzzle, List(Puzzle.CellPos), List(Puzzle.CellPos) -> List(Puzzle.CellPos)
+shaded_component = |puzzle, pending, seen|
+	match pending.last() {
+		Err(ListWasEmpty) => seen
+		Ok(pos) => {
+			fresh = orthogonal(puzzle, pos).keep_if(
+				|next| puzzle.cell_at(next).state == Shaded and !seen.contains(next),
+			)
+			shaded_component(puzzle, pending.drop_last(1).concat(fresh), seen.concat(fresh))
+		}
+	}
+
 # first strategy that can change the puzzle; a change restarts from the first
 # brute force ends the steps: it guesses, and a step should be a forced deduction
 step_next : Puzzle, List(Strategy) -> Try(Puzzle, [NoStep])
@@ -127,6 +211,11 @@ step_next = |puzzle, strategies|
 		[BruteForce, ..] => Err(NoStep)
 		[FillClues, .. as rest] =>
 			match fill_clue(puzzle).first() {
+				Ok(next) => Ok(next)
+				Err(ListWasEmpty) => step_next(puzzle, rest)
+			}
+		[ConnectShaded, .. as rest] =>
+			match connect_shaded(puzzle).first() {
 				Ok(next) => Ok(next)
 				Err(ListWasEmpty) => step_next(puzzle, rest)
 			}
@@ -223,6 +312,25 @@ expect Solver.solve(white_fill, [FillClues]) == Solution(
 	{ ..white_fill, cells: [{ state: Shaded }, { state: Unshaded }] },
 	[FillClues],
 )
+
+bridge : Puzzle
+bridge = {
+	width: 3,
+	height: 3,
+	cells: [
+		{ state: Unshaded },
+		{ state: Shaded },
+		{ state: Unshaded },
+		{ state: Unshaded },
+		{ state: Unknown },
+		{ state: Unshaded },
+		{ state: Unshaded },
+		{ state: Shaded },
+		{ state: Unshaded },
+	],
+	clues: [],
+	rules: [ShadedConnected, NeighbourCount],
+}
 
 ## conflicting clue removes all solutions
 expect Solver.solve(
