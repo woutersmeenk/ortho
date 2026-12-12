@@ -14,6 +14,14 @@ Solver :: [].{
 			[(found, used_strategies)] => Solution(found, used_strategies)
 			[_, _, ..] => MultipleSolutions
 		}
+
+	# steps are deductions only: a guessing strategy can pick a branch that dead-ends
+	next_steps : Puzzle, List(Strategy) -> List(Puzzle)
+	next_steps = |puzzle, strategies|
+		match step_next(puzzle, strategies) {
+			Err(NoStep) => [puzzle]
+			Ok(next) => [puzzle].concat(next_steps(next, strategies))
+		}
 }
 
 # at most two solutions, each with the distinct strategies that reached it
@@ -28,7 +36,7 @@ search = |puzzle, { strategies, used_strategies }|
 				candidates = match strategy {
 					BruteForce => brute_force(puzzle)
 					FillClues => fill_clue(puzzle)
-				}.keep_if(is_valid)
+				}
 
 				if candidates.is_empty() {
 					search(puzzle, { strategies: other_strategies, used_strategies })
@@ -62,12 +70,14 @@ brute_force = |puzzle|
 	match puzzle.cells.find_first_index(|cell| cell.state == Unknown) {
 		Err(NotFound) => []
 		Ok(index) =>
-			[Shaded, Unshaded].map(
-				|state| {
-					cells = puzzle.cells.set(index, { state: state }) ?? crash "Solver.brute_force: unknown index ${index.to_str()}"
-					{ ..puzzle, cells }
-				},
-			)
+			[Shaded, Unshaded]
+				.map(
+					|state| {
+						cells = puzzle.cells.set(index, { state: state }) ?? crash "Solver.brute_force: unknown index ${index.to_str()}"
+						{ ..puzzle, cells }
+					},
+				)
+				.keep_if(is_valid)
 	}
 
 # the first clue that forces a fill; search restarts and picks the next one
@@ -92,7 +102,7 @@ fill_clue = |puzzle|
 								}
 							},
 						)
-						[{ ..puzzle, cells }]
+						[{ ..puzzle, cells }].keep_if(is_valid)
 					}
 					if unknowns.is_empty() {
 						Continue([])
@@ -107,6 +117,20 @@ fill_clue = |puzzle|
 			}
 		},
 	)
+
+# first strategy that can change the puzzle; a change restarts from the first
+# brute force ends the steps: it guesses, and a step should be a forced deduction
+step_next : Puzzle, List(Strategy) -> Try(Puzzle, [NoStep])
+step_next = |puzzle, strategies|
+	match strategies {
+		[] => Err(NoStep)
+		[BruteForce, ..] => Err(NoStep)
+		[FillClues, .. as rest] =>
+			match fill_clue(puzzle).first() {
+				Ok(next) => Ok(next)
+				Err(ListWasEmpty) => step_next(puzzle, rest)
+			}
+	}
 
 # ...
 # 66.
@@ -231,3 +255,9 @@ expect Solver.solve(example, []) == NoSolution
 
 ## deduction cannot continue, so brute force takes over
 expect Solver.solve(example, Solver.default_strategies) == MultipleSolutions
+
+## steps never guess, so a brute force only list gives no steps
+expect Solver.next_steps(empty_clues, [BruteForce]) == [empty_clues]
+
+## brute force stops the steps even after a strategy that made no progress
+expect Solver.next_steps(example, [FillClues, BruteForce]) == [example]

@@ -4,6 +4,7 @@ app [main!] {
 }
 
 import Puzzle
+import Solver
 import View
 import Generator
 import pf.Path
@@ -44,6 +45,7 @@ main! = |_args| {
 
 	var $filled = puzzle
 	var $gen = Err(NotUnique)
+	strategies = [FillClues]
 	seed = 345211 # + seed_u32!()?
 	var $attempt = 0.U32
 
@@ -54,7 +56,7 @@ main! = |_args| {
 			height: 7,
 			seed: seed + $attempt,
 		})
-		$gen = Generator.generate_with_seed($filled, seed + $attempt, [FillClues])
+		$gen = Generator.generate_with_seed($filled, seed + $attempt, strategies)
 
 		match $gen {
 			Ok(_) => {
@@ -72,6 +74,8 @@ main! = |_args| {
 		Err(NotUnique) => crash "main: loop ended without a unique puzzle"
 	}
 
+	steps = Solver.next_steps(gen, strategies)
+
 	html =
 		\\<!doctype html>
 		\\<html>
@@ -84,7 +88,7 @@ main! = |_args| {
 		\\    <div style="width: 300px; height: 300px">
 		\\      ${View.to_svg(puzzle)}
 		\\      ${View.to_svg(example)}
-		\\      ${View.to_svg(gen)}
+		\\      ${Str.join_with(steps.map(View.to_svg), "\n      ")}
 		\\      ${View.to_svg($filled)}
 		\\    </div>
 		\\  </body>
