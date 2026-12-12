@@ -4,8 +4,6 @@ app [main!] {
 }
 
 import Puzzle
-import Validator
-import Solver
 import View
 import Generator
 import pf.Path
