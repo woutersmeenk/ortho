@@ -24,6 +24,12 @@ roc build --opt=dev --output=ortho main.roc   # build binary
 
 Verify after changes with `roc check main.roc && roc test main.roc && roc fmt --check`.
 
+## Commits
+
+- Start a new commit for every change. An empty undescribed commit is fine to
+  use as the starting point.
+- Leave an empty undescribed commit on top when you finish.
+
 ## Gotchas
 
 - Roc is a pre-1.0 nightly (`roc version` = nightly-2026-11-15-…). Old Roc
