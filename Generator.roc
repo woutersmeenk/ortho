@@ -114,6 +114,18 @@ expect {
 	is_unique(puzzle, [FillClues])
 }
 
+brute_force_generated : Try(Puzzle, [NotUnique])
+brute_force_generated = Generator.generate_with_seed(solved, 1, [BruteForce])
+
+## a puzzle can be generated that solves with brute force alone
+expect {
+	puzzle = brute_force_generated?
+	is_unique(puzzle, [BruteForce])
+}
+
+## no strategies cannot solve the generated puzzle
+expect Generator.generate_with_seed(solved, 1, []) == Err(NotUnique)
+
 ## minimising keeps the clues a solver actually needs
 expect {
 	puzzle = generated?
@@ -141,6 +153,17 @@ expect {
 		|clue| {
 			fewer = { ..puzzle, clues: puzzle.clues.keep_if(|c| c.pos != clue.pos) }
 			!is_unique(fewer, Solver.default_strategies)
+		},
+	)
+}
+
+## every clue is needed when only fill clues are used
+expect {
+	puzzle = fill_clues_generated?
+	puzzle.clues.all(
+		|clue| {
+			fewer = { ..puzzle, clues: puzzle.clues.keep_if(|c| c.pos != clue.pos) }
+			!is_unique(fewer, [FillClues])
 		},
 	)
 }
