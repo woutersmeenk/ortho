@@ -44,14 +44,14 @@ main! = |_args| {
 
 	var $filled = puzzle
 	var $gen = Err(NotUnique)
-	seed = 345211
+	seed = 345211 # + seed_u32!()?
 	var $attempt = 0.U32
 
 	while True {
 		$attempt = $attempt + 1
 		$filled = Generator.random_fill({
-			width: 3,
-			height: 3,
+			width: 7,
+			height: 7,
 			seed: seed + $attempt,
 		})
 		$gen = Generator.generate_with_seed($filled, seed + $attempt, [FillClues])
