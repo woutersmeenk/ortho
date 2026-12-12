@@ -54,8 +54,8 @@ Generator :: [].{
 ## a puzzle with exactly one solution
 is_unique : Puzzle -> Bool
 is_unique = |puzzle|
-	match Solver.solve(puzzle) {
-		Solution(_) => Bool.True
+	match Solver.solve(puzzle, Solver.default_strategies) {
+		Solution(_, _) => Bool.True
 		MultipleSolutions | NoSolution => Bool.False
 	}
 

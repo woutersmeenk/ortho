@@ -2,34 +2,111 @@ import Puzzle
 import Validator exposing [is_valid]
 
 Solver :: [].{
-	solve : Puzzle -> [Solution(Puzzle), MultipleSolutions, NoSolution]
-	solve = |puzzle|
-		match solutions(puzzle) {
+	Strategy : [FillClues, BruteForce]
+
+	default_strategies : List(Strategy)
+	default_strategies = [FillClues, BruteForce]
+
+	solve : Puzzle, List(Strategy) -> [Solution(Puzzle, List(Strategy)), MultipleSolutions, NoSolution]
+	solve = |puzzle, strategies|
+		match search(puzzle, { strategies, used_strategies: [] }) {
 			[] => NoSolution
-			[found] => Solution(found)
+			[(found, used_strategies)] => Solution(found, used_strategies)
 			[_, _, ..] => MultipleSolutions
 		}
 }
 
-# stops at two solutions, enough to tell unique from ambiguous
-solutions : Puzzle -> List(Puzzle)
-solutions = |puzzle|
-	match puzzle.cells.find_first_index(|cell| cell.state == Unknown) {
-		Err(NotFound) => if (is_valid(puzzle)) [puzzle] else []
-		Ok(index) =>
-			[Shaded, Unshaded].fold(
-				[],
-				|found, state| {
-					if found.len() == 2 {
-						found
+# at most two solutions, each with the distinct strategies that reached it
+search : Puzzle, { strategies : List(Strategy), used_strategies : List(Strategy) } -> List((Puzzle, List(Strategy)))
+search = |puzzle, { strategies, used_strategies }|
+	if puzzle.cells.all(|cell| cell.state != Unknown) {
+		if (is_valid(puzzle)) [(puzzle, used_strategies)] else []
+	} else {
+		match strategies {
+			[] => []
+			[strategy, .. as other_strategies] => {
+				candidates = match strategy {
+					BruteForce => brute_force(puzzle)
+					FillClues => fill_clue(puzzle)
+				}.keep_if(is_valid)
+
+				if candidates.is_empty() {
+					search(puzzle, { strategies: other_strategies, used_strategies })
+				} else {
+					next_used = if used_strategies.contains(strategy) {
+						used_strategies
 					} else {
-						cells = puzzle.cells.set(index, { state: state }) ?? crash "Unknown index ${index.to_str()}"
-						next = { ..puzzle, cells }
-						if (is_valid(next)) found.concat(solutions(next)) else found
+						used_strategies.append(strategy)
 					}
+					candidates.fold(
+						[],
+						|found, candidate| {
+							if found.len() == 2 {
+								found
+							} else {
+								found.concat(
+									search(candidate, { strategies, used_strategies: next_used }),
+								).take_first(2)
+							}
+						},
+					)
+				}
+			}
+		}
+	}
+
+# the first strategy that can change the puzzle wins; the rest are only tried
+# when it cannot continue
+brute_force : Puzzle -> List(Puzzle)
+brute_force = |puzzle|
+	match puzzle.cells.find_first_index(|cell| cell.state == Unknown) {
+		Err(NotFound) => []
+		Ok(index) =>
+			[Shaded, Unshaded].map(
+				|state| {
+					cells = puzzle.cells.set(index, { state: state }) ?? crash "Solver.brute_force: unknown index ${index.to_str()}"
+					{ ..puzzle, cells }
 				},
 			)
 	}
+
+# the first clue that forces a fill; search restarts and picks the next one
+fill_clue : Puzzle -> List(Puzzle)
+fill_clue = |puzzle|
+	puzzle.clues.fold_until(
+		[],
+		|_, clue| {
+			match clue.type {
+				Filled(expected) => {
+					positions = puzzle.neighbourhood(clue.pos)
+					unknowns = positions.keep_if(|pos| puzzle.cell_at(pos).state == Unknown)
+					blacks = positions.count_if(|pos| puzzle.cell_at(pos).state == Shaded)
+					fill = |state| {
+						cells = puzzle.cells.map_with_index(
+							|cell, index| {
+								pos = { x: index.rem_by(puzzle.width), y: index.div_by(puzzle.width) }
+								if cell.state == Unknown and positions.contains(pos) {
+									{ state: state }
+								} else {
+									cell
+								}
+							},
+						)
+						[{ ..puzzle, cells }]
+					}
+					if unknowns.is_empty() {
+						Continue([])
+					} else if blacks + unknowns.len() == expected {
+						Break(fill(Shaded))
+					} else if blacks == expected {
+						Break(fill(Unshaded))
+					} else {
+						Continue([])
+					}
+				}
+			}
+		},
+	)
 
 # ...
 # 66.
@@ -66,14 +143,23 @@ solved = {
 ## partial puzzle can still be satisfied
 expect is_valid(unsolved) == Bool.True
 
-## unique solution
-expect Solver.solve(unsolved) == Solution(solved)
+## deduction alone solves the puzzle, recorded once despite repeated use
+expect Solver.solve(unsolved, [FillClues]) == Solution(solved, [FillClues])
 
-## solved input returns itself
-expect Solver.solve(solved) == Solution(solved)
+## brute force alone still finds the solution
+expect Solver.solve(unsolved, [BruteForce]) == Solution(solved, [BruteForce])
+
+## brute force first never hands control to deduction
+expect Solver.solve(unsolved, [BruteForce, FillClues]) == Solution(solved, [BruteForce])
+
+## unique solution
+expect Solver.solve(unsolved, Solver.default_strategies) == Solution(solved, [FillClues])
+
+## solved input returns itself without using a strategy
+expect Solver.solve(solved, Solver.default_strategies) == Solution(solved, [])
 
 ## solved input failing the clues has no solutions
-expect Solver.solve({ ..solved, clues: [{ type: Filled(9), pos: { x: 1, y: 1 } }] }) == NoSolution
+expect Solver.solve({ ..solved, clues: [{ type: Filled(9), pos: { x: 1, y: 1 } }] }, Solver.default_strategies) == NoSolution
 
 empty_clues : Puzzle
 empty_clues = {
@@ -85,7 +171,7 @@ empty_clues = {
 }
 
 ## no clues gives every cell state
-expect Solver.solve(empty_clues) == MultipleSolutions
+expect Solver.solve(empty_clues, Solver.default_strategies) == MultipleSolutions
 
 mixed : Puzzle
 mixed = {
@@ -97,16 +183,34 @@ mixed = {
 }
 
 ## unknown cells are filled around known ones
-expect Solver.solve(mixed) == MultipleSolutions
+expect Solver.solve(mixed, Solver.default_strategies) == MultipleSolutions
+
+white_fill : Puzzle
+white_fill = {
+	width: 2,
+	height: 1,
+	cells: [{ state: Shaded }, { state: Unknown }],
+	clues: [{ type: Filled(1), pos: { x: 0, y: 0 } }],
+	rules: [NeighbourCount],
+}
+
+## a clue already met by its blacks marks the unknowns white
+expect Solver.solve(white_fill, [FillClues]) == Solution(
+	{ ..white_fill, cells: [{ state: Shaded }, { state: Unshaded }] },
+	[FillClues],
+)
 
 ## conflicting clue removes all solutions
-expect Solver.solve({
-	..unsolved,
-	clues: unsolved.clues.append({ type: Filled(0), pos: { x: 0, y: 2 } }),
-}) == NoSolution
+expect Solver.solve(
+	{
+		..unsolved,
+		clues: unsolved.clues.append({ type: Filled(0), pos: { x: 0, y: 2 } }),
+	},
+	Solver.default_strategies,
+) == NoSolution
 
 ## removing a clue leaves multiple solutions
-expect Solver.solve({ ..unsolved, clues: [{ type: Filled(6), pos: { x: 0, y: 1 } }] }) == MultipleSolutions
+expect Solver.solve({ ..unsolved, clues: [{ type: Filled(6), pos: { x: 0, y: 1 } }] }, Solver.default_strategies) == MultipleSolutions
 
 example : Puzzle
 example = {
@@ -122,4 +226,8 @@ example = {
 	rules: [NeighbourCount],
 }
 
-expect Solver.solve(example) == MultipleSolutions
+## no strategy can make progress on this puzzle
+expect Solver.solve(example, []) == NoSolution
+
+## deduction cannot continue, so brute force takes over
+expect Solver.solve(example, Solver.default_strategies) == MultipleSolutions
