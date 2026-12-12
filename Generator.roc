@@ -4,13 +4,13 @@ import rand.Random
 import pf.Random as Pf exposing [seed_u32!]
 
 Generator :: [].{
-	generate! : Puzzle => Try(Puzzle, _)
-	generate! = |solved| {
-		Ok(generate_with_seed(solved, seed_u32!()?)?)
+	generate! : Puzzle, List(Solver.Strategy) => Try(Puzzle, _)
+	generate! = |solved, strategies| {
+		Ok(generate_with_seed(solved, seed_u32!()?, strategies)?)
 	}
 
-	generate_with_seed : Puzzle, U32 -> Try(Puzzle, [NotUnique])
-	generate_with_seed = |solved, seed| {
+	generate_with_seed : Puzzle, U32, List(Solver.Strategy) -> Try(Puzzle, [NotUnique])
+	generate_with_seed = |solved, seed, strategies| {
 		clues = solved.cells.map_with_index(
 			|_, index| {
 				pos = { x: index.rem_by(solved.width), y: index.div_by(solved.width) }
@@ -24,8 +24,8 @@ Generator :: [].{
 			cells: List.repeat({ state: Unknown }, solved.cells.len()),
 			clues: clues,
 		}
-		if is_unique(clued) {
-			Ok(minimize(clued, Random.seed(seed)))
+		if is_unique(clued, strategies) {
+			Ok(minimize(clued, Random.seed(seed), strategies))
 		} else {
 			Err(NotUnique)
 		}
@@ -52,23 +52,23 @@ Generator :: [].{
 }
 
 ## a puzzle with exactly one solution
-is_unique : Puzzle -> Bool
-is_unique = |puzzle|
-	match Solver.solve(puzzle, Solver.default_strategies) {
+is_unique : Puzzle, List(Solver.Strategy) -> Bool
+is_unique = |puzzle, strategies|
+	match Solver.solve(puzzle, strategies) {
 		Solution(_, _) => Bool.True
 		MultipleSolutions | NoSolution => Bool.False
 	}
 
 ## try every clue once in random order: a clue that breaks uniqueness now can
 ## only break it more once other clues are removed, so a single pass is enough
-minimize : Puzzle, Random.State -> Puzzle
-minimize = |puzzle, state| {
+minimize : Puzzle, Random.State, List(Solver.Strategy) -> Puzzle
+minimize = |puzzle, state, strategies| {
 	{ value: clues, .. } = Random.step(state, Random.shuffle(puzzle.clues))
 	clues.fold(
 		puzzle,
 		|current, clue| {
 			candidate = { ..current, clues: current.clues.keep_if(|c| c.pos != clue.pos) }
-			if is_unique(candidate) {
+			if is_unique(candidate, strategies) {
 				candidate
 			} else {
 				current
@@ -97,12 +97,21 @@ solved = {
 }
 
 generated : Try(Puzzle, [NotUnique])
-generated = Generator.generate_with_seed(solved, 1)
+generated = Generator.generate_with_seed(solved, 1, Solver.default_strategies)
 
 ## the generated puzzle keeps exactly one solution
 expect {
 	puzzle = generated?
-	is_unique(puzzle)
+	is_unique(puzzle, Solver.default_strategies)
+}
+
+fill_clues_generated : Try(Puzzle, [NotUnique])
+fill_clues_generated = Generator.generate_with_seed(solved, 1, [FillClues])
+
+## a puzzle can be generated that solves with fill clues alone
+expect {
+	puzzle = fill_clues_generated?
+	is_unique(puzzle, [FillClues])
 }
 
 ## minimising keeps the clues a solver actually needs
@@ -131,7 +140,7 @@ expect {
 	puzzle.clues.all(
 		|clue| {
 			fewer = { ..puzzle, clues: puzzle.clues.keep_if(|c| c.pos != clue.pos) }
-			!is_unique(fewer)
+			!is_unique(fewer, Solver.default_strategies)
 		},
 	)
 }
@@ -140,6 +149,7 @@ expect {
 expect Generator.generate_with_seed(
 	Generator.random_fill({ width: 2, height: 2, seed: 32581 }),
 	1235,
+	Solver.default_strategies,
 ) == Err(NotUnique)
 
 random_puzzle : Puzzle
