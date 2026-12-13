@@ -41,4 +41,6 @@ Verify after changes with `roc check main.roc && roc test main.roc && roc fmt --
   edit it. Bump only by copying a real release URL from roc-lang/basic-cli.
 - Version control is Jujutsu (colocated `.jj` + `.git`). Use `jj`
   (`jj st`, `jj diff`, `jj describe`), not raw `git`.
+- On a suspected compiler bug, report it and stop immediately; do not try to
+  fix it or work around it, and leave the repository state unchanged.
 - Zed tasks in `.zed/tasks.json` mirror the commands above.
