@@ -24,9 +24,10 @@ Generator :: [].{
 			cells: List.repeat({ state: Unknown }, solved.cells.len()),
 			clues: clues,
 		}
+		requires_all = strategies.len() > 1 and !strategies.contains(BruteForce)
 		if is_unique(clued, strategies) {
 			minimized = minimize(clued, { state: Random.seed(seed), strategies })
-			if is_all_needed(minimized, strategies) {
+			if !requires_all or is_all_needed(minimized, strategies) {
 				Ok(minimized)
 			} else {
 				Err(NotUnique)
