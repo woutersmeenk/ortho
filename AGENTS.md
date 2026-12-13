@@ -28,6 +28,8 @@ Verify after changes with `roc check main.roc && roc test main.roc && roc fmt --
 
 - Start a new commit for every change. An empty undescribed commit is fine to
   use as the starting point.
+- Always add commits on top of the last non-empty commit; an older one may not
+  define the types your edit uses.
 - Leave an empty undescribed commit on top when you finish.
 
 ## Gotchas
