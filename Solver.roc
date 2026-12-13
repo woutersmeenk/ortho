@@ -95,7 +95,7 @@ fill_clue = |puzzle|
 					fill = |state| {
 						cells = puzzle.cells.map_with_index(
 							|cell, index| {
-								pos = { x: index.rem_by(puzzle.width), y: index.div_by(puzzle.width) }
+								pos = puzzle.cell_index_to_pos(index)
 								if cell.state == Unknown and positions.contains(pos) {
 									{ state: state }
 								} else {
@@ -126,7 +126,7 @@ connect_shaded = |puzzle| {
 	shaded = puzzle.cells
 		.map_with_index(|cell, index| { state: cell.state, index })
 		.keep_if(|cell| cell.state == Shaded)
-		.map(|cell| { x: cell.index.rem_by(puzzle.width), y: cell.index.div_by(puzzle.width) })
+		.map(|cell| puzzle.cell_index_to_pos(cell.index))
 	components = shaded_components(puzzle, shaded, [], [])
 	if components.len() < 2 or !puzzle.rules.contains(ShadedConnected) {
 		[]

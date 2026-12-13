@@ -13,8 +13,9 @@ View :: [].{
 		view_height = puzzle.height.to_dec() + stroke_width
 		rects = puzzle.cells.map_with_index(
 			|cell, index| {
-				x = index.rem_by(puzzle.width).to_dec()
-				y = index.div_by(puzzle.width).to_dec()
+				pos = puzzle.cell_index_to_pos(index)
+				x = pos.x.to_dec()
+				y = pos.y.to_dec()
 				fill = match cell.state {
 					Shaded => "black"
 					Unshaded => "grey"

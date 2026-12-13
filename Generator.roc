@@ -13,7 +13,7 @@ Generator :: [].{
 	generate_with_seed = |solved, seed, strategies| {
 		clues = solved.cells.map_with_index(
 			|_, index| {
-				pos = { x: index.rem_by(solved.width), y: index.div_by(solved.width) }
+				pos = solved.cell_index_to_pos(index)
 				shaded =
 					solved.neighbourhood(pos).count_if(|p| solved.cell_at(p).state == Shaded)
 				{ type: Filled(shaded), pos: pos }

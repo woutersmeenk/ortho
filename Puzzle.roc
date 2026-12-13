@@ -24,6 +24,10 @@ Puzzle := {
 			{ state: Unshaded }
 		}
 
+	cell_index_to_pos : Puzzle, U64 -> CellPos
+	cell_index_to_pos = |puzzle, index|
+		{ x: index.rem_by(puzzle.width), y: index.div_by(puzzle.width) }
+
 	neighbourhood : Puzzle, CellPos -> List(CellPos)
 	neighbourhood = |puzzle, pos| {
 		x0 = pos.x.minus_try(1) ?? puzzle.width
@@ -88,6 +92,14 @@ expect puzzle2.cell_at({ x: 1, y: 0 }) == { state: Unshaded }
 
 ## row-major index across rows
 expect puzzle2.cell_at({ x: 0, y: 1 }) == { state: Unknown }
+
+## list index maps back to its row-major position
+expect [0, 1, 2, 3].map(|index| puzzle2.cell_index_to_pos(index)) == [
+	{ x: 0, y: 0 },
+	{ x: 1, y: 0 },
+	{ x: 0, y: 1 },
+	{ x: 1, y: 1 },
+]
 
 puzzle3 : Puzzle
 puzzle3 = {
