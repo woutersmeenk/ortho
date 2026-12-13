@@ -46,7 +46,7 @@ reach_shaded = |puzzle, { pending, seen }|
 		Ok(index) => {
 			fresh = puzzle.orthogonal(puzzle.cell_index_to_pos(index))
 				.keep_if(|pos| puzzle.cell_at(pos).state != Unshaded)
-				.map(|pos| pos.y * puzzle.width + pos.x)
+				.map(|pos| puzzle.cell_pos_to_index(pos))
 				.keep_if(|next| !seen.contains(next))
 			reach_shaded(puzzle, {
 				pending: pending.drop_last(1).concat(fresh),

@@ -19,7 +19,7 @@ Puzzle := {
 	cell_at : Puzzle, CellPos -> Cell
 	cell_at = |puzzle, pos|
 		if pos.x < puzzle.width and pos.y < puzzle.height {
-			puzzle.cells.get(pos.y * puzzle.width + pos.x) ?? { state: Unshaded }
+			puzzle.cells.get(puzzle.cell_pos_to_index(pos)) ?? { state: Unshaded }
 		} else {
 			{ state: Unshaded }
 		}
@@ -27,6 +27,10 @@ Puzzle := {
 	cell_index_to_pos : Puzzle, U64 -> CellPos
 	cell_index_to_pos = |puzzle, index|
 		{ x: index.rem_by(puzzle.width), y: index.div_by(puzzle.width) }
+
+	cell_pos_to_index : Puzzle, CellPos -> U64
+	cell_pos_to_index = |puzzle, pos|
+		pos.y * puzzle.width + pos.x
 
 	neighbourhood : Puzzle, CellPos -> List(CellPos)
 	neighbourhood = |puzzle, pos| {
@@ -100,6 +104,11 @@ expect [0, 1, 2, 3].map(|index| puzzle2.cell_index_to_pos(index)) == [
 	{ x: 0, y: 1 },
 	{ x: 1, y: 1 },
 ]
+
+## position maps back to its list index
+expect [0, 1, 2, 3]
+	.map(|index| puzzle2.cell_index_to_pos(index))
+	.map(|pos| puzzle2.cell_pos_to_index(pos)) == [0, 1, 2, 3]
 
 puzzle3 : Puzzle
 puzzle3 = {

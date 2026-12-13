@@ -162,7 +162,7 @@ connect_shaded = |puzzle| {
 			cells = forced.fold(
 				puzzle.cells,
 				|current, pos| {
-					index = pos.y * puzzle.width + pos.x
+					index = puzzle.cell_pos_to_index(pos)
 					current.set(index, { state: Shaded }) ?? crash "Solver.connect_shaded: clue outside grid"
 				},
 			)
