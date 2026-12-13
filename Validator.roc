@@ -31,7 +31,7 @@ is_shaded_connected = |puzzle|
 	match puzzle.cells.find_first_index(|cell| cell.state == Shaded) {
 		Err(NotFound) => Bool.True
 		Ok(start) => {
-			reached = reach_shaded(puzzle, [start], [start])
+			reached = reach_shaded(puzzle, { pending: [start], seen: [start] })
 			reached_shaded = puzzle.cells.map_with_index(
 				|cell, index| cell.state == Shaded and reached.contains(index),
 			).count_if(|connected| connected)
@@ -39,8 +39,8 @@ is_shaded_connected = |puzzle|
 		}
 	}
 
-reach_shaded : Puzzle, List(U64), List(U64) -> List(U64)
-reach_shaded = |puzzle, pending, seen|
+reach_shaded : Puzzle, { pending : List(U64), seen : List(U64) } -> List(U64)
+reach_shaded = |puzzle, { pending, seen }|
 	match pending.last() {
 		Err(ListWasEmpty) => seen
 		Ok(index) => {
@@ -48,7 +48,10 @@ reach_shaded = |puzzle, pending, seen|
 				.keep_if(|pos| puzzle.cell_at(pos).state != Unshaded)
 				.map(|pos| pos.y * puzzle.width + pos.x)
 				.keep_if(|next| !seen.contains(next))
-			reach_shaded(puzzle, pending.drop_last(1).concat(fresh), seen.concat(fresh))
+			reach_shaded(puzzle, {
+				pending: pending.drop_last(1).concat(fresh),
+				seen: seen.concat(fresh),
+			})
 		}
 	}
 

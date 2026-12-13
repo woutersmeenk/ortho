@@ -6,11 +6,11 @@ import pf.Random as Pf exposing [seed_u32!]
 Generator :: [].{
 	generate! : Puzzle, List(Solver.Strategy) => Try(Puzzle, _)
 	generate! = |solved, strategies| {
-		Ok(generate_with_seed(solved, seed_u32!()?, strategies)?)
+		Ok(generate_with_seed(solved, { seed: seed_u32!()?, strategies })?)
 	}
 
-	generate_with_seed : Puzzle, U32, List(Solver.Strategy) -> Try(Puzzle, [NotUnique])
-	generate_with_seed = |solved, seed, strategies| {
+	generate_with_seed : Puzzle, { seed : U32, strategies : List(Solver.Strategy) } -> Try(Puzzle, [NotUnique])
+	generate_with_seed = |solved, { seed, strategies }| {
 		clues = solved.cells.map_with_index(
 			|_, index| {
 				pos = solved.cell_index_to_pos(index)
@@ -25,7 +25,7 @@ Generator :: [].{
 			clues: clues,
 		}
 		if is_unique(clued, strategies) {
-			Ok(minimize(clued, Random.seed(seed), strategies))
+			Ok(minimize(clued, { state: Random.seed(seed), strategies }))
 		} else {
 			Err(NotUnique)
 		}
@@ -61,8 +61,8 @@ is_unique = |puzzle, strategies|
 
 ## try every clue once in random order: a clue that breaks uniqueness now can
 ## only break it more once other clues are removed, so a single pass is enough
-minimize : Puzzle, Random.State, List(Solver.Strategy) -> Puzzle
-minimize = |puzzle, state, strategies| {
+minimize : Puzzle, { state : Random.State, strategies : List(Solver.Strategy) } -> Puzzle
+minimize = |puzzle, { state, strategies }| {
 	{ value: clues, .. } = Random.step(state, Random.shuffle(puzzle.clues))
 	clues.fold(
 		puzzle,
@@ -97,7 +97,7 @@ solved = {
 }
 
 generated : Try(Puzzle, [NotUnique])
-generated = Generator.generate_with_seed(solved, 1, Solver.default_strategies)
+generated = Generator.generate_with_seed(solved, { seed: 1, strategies: Solver.default_strategies })
 
 ## the generated puzzle keeps exactly one solution
 expect {
@@ -106,7 +106,7 @@ expect {
 }
 
 fill_clues_generated : Try(Puzzle, [NotUnique])
-fill_clues_generated = Generator.generate_with_seed(solved, 1, [FillClues])
+fill_clues_generated = Generator.generate_with_seed(solved, { seed: 1, strategies: [FillClues] })
 
 ## a puzzle can be generated that solves with fill clues alone
 expect {
@@ -115,7 +115,7 @@ expect {
 }
 
 brute_force_generated : Try(Puzzle, [NotUnique])
-brute_force_generated = Generator.generate_with_seed(solved, 1, [BruteForce])
+brute_force_generated = Generator.generate_with_seed(solved, { seed: 1, strategies: [BruteForce] })
 
 ## a puzzle can be generated that solves with brute force alone
 expect {
@@ -124,7 +124,7 @@ expect {
 }
 
 ## no strategies cannot solve the generated puzzle
-expect Generator.generate_with_seed(solved, 1, []) == Err(NotUnique)
+expect Generator.generate_with_seed(solved, { seed: 1, strategies: [] }) == Err(NotUnique)
 
 ## minimising keeps the clues a solver actually needs
 expect {
@@ -171,8 +171,7 @@ expect {
 ## a solved state whose clues cannot be unique is rejected
 expect Generator.generate_with_seed(
 	Generator.random_fill({ width: 2, height: 2, seed: 32581 }),
-	1235,
-	Solver.default_strategies,
+	{ seed: 1235, strategies: Solver.default_strategies },
 ) == Err(NotUnique)
 
 random_puzzle : Puzzle

@@ -56,7 +56,7 @@ main! = |_args| {
 			height: 7,
 			seed: seed + $attempt,
 		})
-		$gen = Generator.generate_with_seed($filled, seed + $attempt, strategies)
+		$gen = Generator.generate_with_seed($filled, { seed: seed + $attempt, strategies })
 
 		match $gen {
 			Ok(_) => {
