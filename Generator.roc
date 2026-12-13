@@ -25,7 +25,12 @@ Generator :: [].{
 			clues: clues,
 		}
 		if is_unique(clued, strategies) {
-			Ok(minimize(clued, { state: Random.seed(seed), strategies }))
+			minimized = minimize(clued, { state: Random.seed(seed), strategies })
+			if is_all_needed(minimized, strategies) {
+				Ok(minimized)
+			} else {
+				Err(NotUnique)
+			}
 		} else {
 			Err(NotUnique)
 		}
@@ -58,6 +63,11 @@ is_unique = |puzzle, strategies|
 		Solution(_, _) => Bool.True
 		MultipleSolutions | NoSolution => Bool.False
 	}
+
+## no strategy in the list solves the puzzle on its own
+is_all_needed : Puzzle, List(Solver.Strategy) -> Bool
+is_all_needed = |puzzle, strategies|
+	strategies.all(|strategy| !is_unique(puzzle, [strategy]))
 
 ## try every clue once in random order: a clue that breaks uniqueness now can
 ## only break it more once other clues are removed, so a single pass is enough
@@ -125,6 +135,12 @@ expect {
 
 ## no strategies cannot solve the generated puzzle
 expect Generator.generate_with_seed(solved, { seed: 1, strategies: [] }) == Err(NotUnique)
+
+## a finished puzzle needs no strategy
+expect !is_all_needed(solved, [FillClues, ConnectShaded])
+
+## a strategy that solves the puzzle alone is not needed
+expect !is_all_needed(solved, [FillClues])
 
 ## minimising keeps the clues a solver actually needs
 expect {
