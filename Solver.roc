@@ -11,7 +11,7 @@ Solver :: [].{
 	solve = |puzzle, strategies|
 		match search(puzzle, { strategies, used_strategies: [] }) {
 			[] => NoSolution
-			[(found, used_strategies)] => Solution(found, used_strategies)
+			[{ puzzle: found, used_strategies }] => Solution(found, used_strategies)
 			[_, _, ..] => MultipleSolutions
 		}
 
@@ -25,10 +25,10 @@ Solver :: [].{
 }
 
 # at most two solutions, each with the distinct strategies that reached it
-search : Puzzle, { strategies : List(Strategy), used_strategies : List(Strategy) } -> List((Puzzle, List(Strategy)))
+search : Puzzle, { strategies : List(Strategy), used_strategies : List(Strategy) } -> List({ puzzle : Puzzle, used_strategies : List(Strategy) })
 search = |puzzle, { strategies, used_strategies }|
 	if puzzle.cells.all(|cell| cell.state != Unknown) {
-		if (is_valid(puzzle)) [(puzzle, used_strategies)] else []
+		if (is_valid(puzzle)) [{ puzzle, used_strategies }] else []
 	} else {
 		match strategies {
 			[] => []
