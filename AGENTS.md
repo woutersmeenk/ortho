@@ -8,6 +8,7 @@ Tiny Roc CLI app on `basic-cli`. `main.roc` holds the app header and `main!`; th
 
 ## Style
 
+- Follow `.opencode/skills/roc/references/roc-style-guide.md` (loaded with the `roc` skill).
 - Always as concise as possible without losing meaning. No needless
   explanation; let the code speak for itself.
 - If there is nothing to explain, saying nothing is fine. The user will ask for explanations.
