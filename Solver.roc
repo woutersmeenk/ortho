@@ -5,7 +5,7 @@ Solver :: [].{
 	Strategy : [FillClues, ConnectShaded, BruteForce]
 
 	default_strategies : List(Strategy)
-	default_strategies = [FillClues, BruteForce]
+	default_strategies = [FillClues, ConnectShaded, BruteForce]
 
 	solve : Puzzle, List(Strategy) -> [Solution(Puzzle, List(Strategy)), MultipleSolutions, NoSolution]
 	solve = |puzzle, strategies|

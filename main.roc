@@ -45,7 +45,7 @@ main! = |_args| {
 
 	var $filled = puzzle
 	var $gen = Err(NotUnique)
-	strategies = [FillClues]
+	strategies = [FillClues, ConnectShaded]
 	seed = 345211 # + seed_u32!()?
 	var $attempt = 0.U32
 
