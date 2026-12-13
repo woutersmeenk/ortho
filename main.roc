@@ -16,7 +16,13 @@ sheet_count = 1
 
 strategies = [FillClues, ConnectShaded]
 
-Generated : { puzzle : Puzzle, seed : U32, attempts : U32 }
+Generated : {
+	puzzle : Puzzle,
+	seed : U32,
+	attempts : U32,
+	name : Str,
+	strategy_list : List(Solver.Strategy),
+}
 
 PuzzleSet : { small : Generated, medium : Generated, big : Generated }
 
@@ -70,7 +76,13 @@ find_puzzle! = |name, fill_grid, strategy_list| {
 			Err(NotUnique) => Stdout.line!("${name}: attempt ${$attempt.to_str()}: not unique")?
 		}
 	}
-	Ok({ puzzle: $puzzle, seed: seed + $attempt, attempts: $attempt })
+	Ok({
+		puzzle: $puzzle,
+		seed: seed + $attempt,
+		attempts: $attempt,
+		name,
+		strategy_list,
+	})
 }
 
 make_puzzle_set! : () => Try(PuzzleSet, _)
@@ -149,15 +161,11 @@ sheet_html = |sheet_number, left, right| {
 ## the deduction steps of one A5 page, headed by its page number
 steps_page : U32, PuzzleSet -> Str
 steps_page = |page_number, { small, medium, big }| {
-	sections = [
-		{ name: "3x3", generated: small, strategy_list: [FillClues] },
-		{ name: "4x4", generated: medium, strategy_list: strategies },
-		{ name: "7x7", generated: big, strategy_list: strategies },
-	].map(
-		|{ name, generated, strategy_list }| {
-			steps = Solver.next_steps(generated.puzzle, strategy_list).map(View.to_svg)
+	sections = [small, medium, big].map(
+		|{ name, puzzle, seed, attempts, strategy_list }| {
+			steps = Solver.next_steps(puzzle, strategy_list).map(View.to_svg)
 			\\<h2>${name}</h2>
-			\\<p>seed ${generated.seed.to_str()}, ${generated.attempts.to_str()} attempts</p>
+			\\<p>seed ${seed.to_str()}, ${attempts.to_str()} attempts</p>
 			\\${Str.join_with(steps, "\n")}
 		},
 	)
