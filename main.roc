@@ -48,6 +48,9 @@ star = {
 	rules: [NeighbourCount, ShadedConnected],
 }
 
+## every row of the star grid has exactly one cell per column
+expect star.cells.len() == star.width * star.height
+
 ## retry seeds until the filled grid gives a puzzle for these strategies
 find_puzzle! : Str, (U32 -> Puzzle), List(Solver.Strategy) => Try(Generated, _)
 find_puzzle! = |name, fill_grid, strategy_list| {
