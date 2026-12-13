@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Tiny Roc nightly CLI app on the `basic-cli` platform. Everything lives in `main.roc`.
+Tiny Roc CLI app on `basic-cli`. `main.roc` holds the app header and `main!`; the solver, generator, puzzle types, validator, and SVG view are sibling `.roc` files in the repo root.
 
 ## Skills
 
@@ -16,13 +16,18 @@ Tiny Roc nightly CLI app on the `basic-cli` platform. Everything lives in `main.
 
 ```sh
 roc check main.roc                            # type-check (CI truth, not the run's exit status)
-roc test main.roc                             # top-level `expect` checks
+roc test main.roc                             # top-level `expect`s in every imported module
 roc fmt                                       # format, no config options
 roc main.roc                                  # run
 roc build --opt=dev --output=ortho main.roc   # build binary
 ```
 
-Verify after changes with `roc check main.roc && roc test main.roc && roc fmt --check`.
+Verify after changes with `roc check main.roc && roc test main.roc && roc fmt --check`. Zed tasks in `.zed/tasks.json` mirror these commands.
+
+## Testing
+
+- Tests are top-level `expect`s beside the code in each module; there is no test directory.
+- `roc main.roc` writes `ortho.html` (gitignored) and retries generation in an unbounded loop until a unique puzzle appears; with the current 7×7 setup that took ~170 attempts. Do not treat that as a hang.
 
 ## Commits
 
@@ -34,13 +39,13 @@ Verify after changes with `roc check main.roc && roc test main.roc && roc fmt --
 
 ## Gotchas
 
-- Roc is a pre-1.0 nightly (`roc version` = nightly-2026-11-15-…). Old Roc
-  code online (alpha-4) will not compile: `\x ->` is `|x|`, `when/is` is
-  `match`, `List.walk` is `List.fold`.
-- The platform bundle URL + hash in `main.roc` is pinned; never invent or
-  edit it. Bump only by copying a real release URL from roc-lang/basic-cli.
+- Roc is pre-1.0 (`roc version` reports 0.1.0). Old Roc code online (alpha-4)
+  will not compile: `\x ->` is `|x|`, `when/is` is `match`, `List.walk` is
+  `List.fold`.
+- Both platform bundle URLs in the `main.roc` header are pinned (basic-cli and
+  roc-random); never invent or edit them. Bump only by copying a real release
+  URL.
 - Version control is Jujutsu (colocated `.jj` + `.git`). Use `jj`
   (`jj st`, `jj diff`, `jj describe`), not raw `git`.
 - On a suspected compiler bug, report it and stop immediately; do not try to
   fix it or work around it, and leave the repository state unchanged.
-- Zed tasks in `.zed/tasks.json` mirror the commands above.
