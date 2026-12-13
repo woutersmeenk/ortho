@@ -11,88 +11,188 @@ import pf.Path
 import pf.Random exposing [seed_u32!]
 import pf.Stdout
 
-main! : List(_) => Try({}, _)
-main! = |_args| {
-	puzzle : Puzzle
-	puzzle = {
-		width: 3,
-		height: 3,
-		cells: List.repeat({ state: Unknown }, 9),
-		clues: [
-			{ type: Filled(6), pos: { x: 0, y: 1 } },
-			{ type: Filled(6), pos: { x: 1, y: 1 } },
-		],
-		rules: [NeighbourCount],
-	}
+## number of A4 sheets to generate
+sheet_count = 1
 
-	example : Puzzle
-	example = {
-		width: 2,
-		height: 2,
-		cells: [
-			{ state: Unknown },
-			{ state: Shaded },
-			{ state: Unshaded },
-			{ state: Shaded },
-		],
-		clues: [
-			{ type: Filled(1), pos: { x: 0, y: 0 } },
-			{ type: Filled(2), pos: { x: 1, y: 0 } },
-			{ type: Filled(3), pos: { x: 0, y: 1 } },
-		],
-		rules: [],
-	}
+strategies = [FillClues, ConnectShaded]
 
-	var $filled = puzzle
-	var $gen = Err(NotUnique)
-	strategies = [FillClues, ConnectShaded]
-	seed = 345211 # + seed_u32!()?
+Generated : { puzzle : Puzzle, seed : U32, attempts : U32 }
+
+PuzzleSet : { small : Generated, medium : Generated, big : Generated }
+
+## '#' is byte 35, every other byte is a background cell
+star_cell : U8 -> Puzzle.Cell
+star_cell = |byte| if byte == 35 {
+	{ state: Shaded }
+} else {
+	{ state: Unshaded }
+}
+
+## the fixed 7x7 filled grid: an unshaded five-pointed star inside a shaded border
+star : Puzzle
+star = {
+	width: 7,
+	height: 7,
+	cells: List.join(
+		[
+			"#######",
+			"###.###",
+			"##...##",
+			"#.....#",
+			"##...##",
+			"##.#.##",
+			"#######",
+		].map(|row| row.to_utf8().map(star_cell)),
+	),
+	clues: [],
+	rules: [NeighbourCount, ShadedConnected],
+}
+
+## retry seeds until the filled grid gives a puzzle for these strategies
+find_puzzle! : Str, (U32 -> Puzzle), List(Solver.Strategy) => Try(Generated, _)
+find_puzzle! = |name, fill_grid, strategy_list| {
+	seed = seed_u32!()?
+	Stdout.line!("${name}: seed ${seed.to_str()}")?
 	var $attempt = 0.U32
-
+	var $puzzle = fill_grid(seed)
 	while True {
 		$attempt = $attempt + 1
-		$filled = Generator.random_fill({
-			width: 7,
-			height: 7,
-			seed: seed + $attempt,
-		})
-		$gen = Generator.generate_with_seed($filled, { seed: seed + $attempt, strategies })
-
-		match $gen {
-			Ok(_) => {
-				Stdout.line!("attempt ${$attempt.to_str()}: unique")?
+		filled = fill_grid(seed + $attempt)
+		match Generator.generate_with_seed(filled, { seed: seed + $attempt, strategies: strategy_list }) {
+			Ok(puzzle) => {
+				Stdout.line!("${name}: attempt ${$attempt.to_str()}: unique")?
+				$puzzle = puzzle
 				break
 			}
-			Err(NotUnique) => {
-				Stdout.line!("attempt ${$attempt.to_str()}: not unique")?
-			}
+			Err(NotUnique) => Stdout.line!("${name}: attempt ${$attempt.to_str()}: not unique")?
 		}
 	}
+	Ok({ puzzle: $puzzle, seed: seed + $attempt, attempts: $attempt })
+}
 
-	gen = match $gen {
-		Ok(unique) => unique
-		Err(NotUnique) => crash "main: loop ended without a unique puzzle"
+make_puzzle_set! : () => Try(PuzzleSet, _)
+make_puzzle_set! = || {
+	small = find_puzzle!(
+		"3x3",
+		|s| Generator.random_fill({ width: 3, height: 3, seed: s }),
+		[FillClues],
+	)?
+	medium = find_puzzle!(
+		"4x4",
+		|s| Generator.random_fill({ width: 4, height: 4, seed: s }),
+		strategies,
+	)?
+	big = find_puzzle!("7x7 star", |_| star, strategies)?
+	Ok({ small, medium, big })
+}
+
+## one A5 page: the three puzzles and a page number
+puzzle_page : U32, PuzzleSet -> Str
+puzzle_page = |page_number, { small, medium, big }| {
+	\\<div class="a5">
+	\\  <h1 class="title"><span class="yellow">Licht</span> in het donker</h1>
+	\\  <div class="rules">
+	\\    <span class="green">Kleur sommige vakjes.</span>
+	\\    <span class="red">Een vakje met een getal geeft aan hoeveel van zijn buurvakjes en zichzelf gekleurd zijn, ook diagonaal.</span>
+	\\    <span class="green">Gekleurde vakjes vormen één geheel via de zijkanten, niet diagonaal.</span>
+	\\  </div>
+	\\  <div class="pair">
+	\\    <div class="small">${View.to_svg(small.puzzle)}</div>
+	\\    <div class="medium">${View.to_svg(medium.puzzle)}</div>
+	\\  </div>
+	\\  <div class="star">${View.to_svg(big.puzzle)}</div>
+	\\  <div class="puzzle-set">${page_number.to_str()}</div>
+	\\</div>
+}
+
+## one A4 landscape sheet: two A5 pages with a cut line in the middle
+sheet_html : U32, PuzzleSet, PuzzleSet -> Str
+sheet_html = |sheet_number, left, right| {
+	left_page = (sheet_number * 2) - 1
+	right_page = sheet_number * 2
+	\\<!doctype html>
+	\\<html>
+	\\  <head>
+	\\    <meta charset="utf-8">
+	\\    <title>puzzle ${sheet_number.to_str()}</title>
+	\\    <style>
+	\\      @page { size: A4 landscape; margin: 0; }
+	\\      body { margin: 0; font-family: monospace; }
+	\\      .sheet { width: 297mm; height: 210mm; display: flex; }
+	\\      .a5 { width: 148.5mm; height: 210mm; box-sizing: border-box; padding: 8mm; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+	\\      .a5 + .a5 { border-left: 0.2mm dotted #e8e8e8; }
+	\\      .title { font-size: 24pt; margin: 0 0 8mm; }
+	\\      .yellow { color: #ffd412; }
+	\\      .green { color: #007549; }
+	\\      .red { color: #e62c31; }
+	\\      .rules { font-size: 9pt; line-height: 1.35; text-align: center; }
+	\\      .pair { margin-top: 4mm; display: flex; align-items: flex-end; justify-content: center; gap: 16mm; }
+	\\      .small { width: 33mm; height: 33mm; }
+	\\      .medium { width: 44mm; height: 44mm; }
+	\\      .star { width: 105mm; height: 105mm; margin-top: 6mm; }
+	\\      .puzzle-set { position: absolute; bottom: 4mm; right: 5mm; font-size: 6pt; color: #ddd; }
+	\\      svg { width: 100%; height: 100%; }
+	\\    </style>
+	\\  </head>
+	\\  <body>
+	\\    <div class="sheet">
+	\\${puzzle_page(left_page, left)}
+	\\${puzzle_page(right_page, right)}
+	\\    </div>
+	\\  </body>
+	\\</html>
+}
+
+## the deduction steps of one A5 page, headed by its page number
+steps_page : U32, PuzzleSet -> Str
+steps_page = |page_number, { small, medium, big }| {
+	sections = [
+		{ name: "3x3", generated: small, strategy_list: [FillClues] },
+		{ name: "4x4", generated: medium, strategy_list: strategies },
+		{ name: "7x7", generated: big, strategy_list: strategies },
+	].map(
+		|{ name, generated, strategy_list }| {
+			steps = Solver.next_steps(generated.puzzle, strategy_list).map(View.to_svg)
+			\\<h2>${name}</h2>
+			\\<p>seed ${generated.seed.to_str()}, ${generated.attempts.to_str()} attempts</p>
+			\\${Str.join_with(steps, "\n")}
+		},
+	)
+	\\<h1>puzzle set ${page_number.to_str()}</h1>
+	\\${Str.join_with(sections, "\n")}
+}
+
+steps_html : U32, PuzzleSet, PuzzleSet -> Str
+steps_html = |sheet_number, left, right| {
+	left_page = (sheet_number * 2) - 1
+	right_page = sheet_number * 2
+	\\<!doctype html>
+	\\<html>
+	\\  <head>
+	\\    <meta charset="utf-8">
+	\\    <title>puzzle steps ${sheet_number.to_str()}</title>
+	\\    <style>
+	\\      body { margin: 10mm; font-family: monospace; }
+	\\      svg { width: 50mm; height: 50mm; }
+	\\    </style>
+	\\  </head>
+	\\  <body>
+	\\${steps_page(left_page, left)}
+	\\${steps_page(right_page, right)}
+	\\  </body>
+	\\</html>
+}
+
+main! : List(_) => Try({}, _)
+main! = |_args| {
+	Path.create_all!("output")?
+	var $sheet_number = 0.U32
+	while $sheet_number < sheet_count {
+		$sheet_number = $sheet_number + 1
+		left = make_puzzle_set!()?
+		right = make_puzzle_set!()?
+		Path.write_utf8!("output/puzzle${$sheet_number.to_str()}.html", sheet_html($sheet_number, left, right))?
+		Path.write_utf8!("output/steps${$sheet_number.to_str()}.html", steps_html($sheet_number, left, right))?
 	}
-
-	steps = Solver.next_steps(gen, strategies)
-
-	html =
-		\\<!doctype html>
-		\\<html>
-		\\  <head>
-		\\    <meta charset="utf-8">
-		\\    <title>ortho</title>
-		\\    <style>svg { width: 100%; height: 100%; }</style>
-		\\  </head>
-		\\  <body>
-		\\    <div style="width: 300px; height: 300px">
-		\\      ${View.to_svg(puzzle)}
-		\\      ${View.to_svg(example)}
-		\\      ${Str.join_with(steps.map(View.to_svg), "\n      ")}
-		\\      ${View.to_svg($filled)}
-		\\    </div>
-		\\  </body>
-		\\</html>
-
-	Path.write_utf8!("ortho.html", html)
+	Ok({})
 }
