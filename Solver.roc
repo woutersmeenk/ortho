@@ -128,7 +128,7 @@ connect_shaded = |puzzle| {
 		.keep_if(|cell| cell.state == Shaded)
 		.map(|cell| { x: cell.index.rem_by(puzzle.width), y: cell.index.div_by(puzzle.width) })
 	components = shaded_components(puzzle, shaded, [], [])
-	if components.len() < 2 {
+	if components.len() < 2 or !puzzle.rules.contains(ShadedConnected) {
 		[]
 	} else {
 		forced = components.fold(
@@ -331,6 +331,53 @@ bridge = {
 	clues: [],
 	rules: [ShadedConnected, NeighbourCount],
 }
+
+bridge_connected : Puzzle
+bridge_connected = {
+	..bridge,
+	cells: [
+		{ state: Unshaded },
+		{ state: Shaded },
+		{ state: Unshaded },
+		{ state: Unshaded },
+		{ state: Shaded },
+		{ state: Unshaded },
+		{ state: Unshaded },
+		{ state: Shaded },
+		{ state: Unshaded },
+	],
+}
+
+two_exits : Puzzle
+two_exits = {
+	..bridge,
+	cells: [
+		{ state: Unknown },
+		{ state: Shaded },
+		{ state: Unknown },
+		{ state: Unshaded },
+		{ state: Unshaded },
+		{ state: Unshaded },
+		{ state: Unknown },
+		{ state: Shaded },
+		{ state: Unknown },
+	],
+}
+
+## a shared unknown exit between two blobs is forced shaded
+expect connect_shaded(bridge) == [bridge_connected]
+
+## step_next reaches the connectivity strategy
+expect step_next(bridge, [ConnectShaded]) == Ok(bridge_connected)
+
+## two possible exits leave the unknowns alone
+expect connect_shaded(two_exits) == []
+
+## without the connectivity rule no cell is forced
+expect connect_shaded({ ..bridge, rules: [NeighbourCount] }) == []
+
+## one connected blob has nothing to force
+expect connect_shaded({ ..solved, rules: [ShadedConnected] }) == []
 
 ## conflicting clue removes all solutions
 expect Solver.solve(
