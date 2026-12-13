@@ -137,7 +137,7 @@ connect_shaded = |puzzle| {
 				exits = component.fold(
 					[],
 					|found, pos| {
-						orthogonal(puzzle, pos).fold(
+						puzzle.orthogonal(pos).fold(
 							found,
 							|unique, next| {
 								if puzzle.cell_at(next).state == Unknown and !unique.contains(next) {
@@ -171,12 +171,6 @@ connect_shaded = |puzzle| {
 	}
 }
 
-orthogonal : Puzzle, Puzzle.CellPos -> List(Puzzle.CellPos)
-orthogonal = |puzzle, pos|
-	puzzle.neighbourhood(pos).keep_if(
-		|next| next != pos and (next.x == pos.x or next.y == pos.y),
-	)
-
 shaded_components : Puzzle, List(Puzzle.CellPos), List(Puzzle.CellPos), List(List(Puzzle.CellPos)) -> List(List(Puzzle.CellPos))
 shaded_components = |puzzle, remaining, seen, acc|
 	match remaining {
@@ -195,7 +189,7 @@ shaded_component = |puzzle, pending, seen|
 	match pending.last() {
 		Err(ListWasEmpty) => seen
 		Ok(pos) => {
-			fresh = orthogonal(puzzle, pos).keep_if(
+			fresh = puzzle.orthogonal(pos).keep_if(
 				|next| puzzle.cell_at(next).state == Shaded and !seen.contains(next),
 			)
 			shaded_component(puzzle, pending.drop_last(1).concat(fresh), seen.concat(fresh))

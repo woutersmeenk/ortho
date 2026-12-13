@@ -46,13 +46,7 @@ reach_shaded = |puzzle, pending, seen|
 		Ok(index) => {
 			x = index.rem_by(puzzle.width)
 			y = index.div_by(puzzle.width)
-			neighbours = [
-				{ x: x.minus_try(1) ?? puzzle.width, y },
-				{ x: x.plus_try(1) ?? puzzle.width, y },
-				{ x, y: y.minus_try(1) ?? puzzle.height },
-				{ x, y: y.plus_try(1) ?? puzzle.height },
-			]
-			fresh = neighbours
+			fresh = puzzle.orthogonal({ x, y })
 				.keep_if(|pos| puzzle.cell_at(pos).state != Unshaded)
 				.map(|pos| pos.y * puzzle.width + pos.x)
 				.keep_if(|next| !seen.contains(next))

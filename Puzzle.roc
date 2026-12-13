@@ -43,6 +43,12 @@ Puzzle := {
 		]
 			.keep_if(|p| p.x < puzzle.width and p.y < puzzle.height)
 	}
+
+	orthogonal : Puzzle, CellPos -> List(CellPos)
+	orthogonal = |puzzle, pos|
+		puzzle.neighbourhood(pos).keep_if(
+			|next| next != pos and (next.x == pos.x or next.y == pos.y),
+		)
 }
 
 puzzle1 : Puzzle
@@ -121,4 +127,18 @@ expect puzzle3.neighbourhood({ x: 2, y: 1 }) == [
 	{ x: 2, y: 1 },
 	{ x: 1, y: 2 },
 	{ x: 2, y: 2 },
+]
+
+## centre has four side neighbours and no diagonals
+expect puzzle3.orthogonal({ x: 1, y: 1 }) == [
+	{ x: 1, y: 0 },
+	{ x: 0, y: 1 },
+	{ x: 2, y: 1 },
+	{ x: 1, y: 2 },
+]
+
+## corner has only two side neighbours
+expect puzzle3.orthogonal({ x: 0, y: 0 }) == [
+	{ x: 1, y: 0 },
+	{ x: 0, y: 1 },
 ]
