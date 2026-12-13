@@ -123,85 +123,83 @@ fill_clue = |puzzle|
 # must grow through it, since every other neighbour is unshaded for good
 connect_shaded : Puzzle -> List(Puzzle)
 connect_shaded = |puzzle| {
+	if !puzzle.rules.contains(ShadedConnected) {
+		return []
+	}
+
+	components = shaded_components(puzzle)
+	if components.len() < 2 {
+		return []
+	}
+
+	var $forced = []
+	for component in components {
+		var $exits = []
+		for pos in component {
+			for next in puzzle.orthogonal(pos) {
+				if puzzle.cell_at(next).state == Unknown and !$exits.contains(next) {
+					$exits = $exits.append(next)
+				}
+			}
+		}
+
+		if $exits.len() == 1 {
+			for exit in $exits {
+				if !$forced.contains(exit) {
+					$forced = $forced.append(exit)
+				}
+			}
+		}
+	}
+
+	if $forced.is_empty() {
+		[]
+	} else {
+		var $cells = puzzle.cells
+
+		for pos in $forced {
+			index = puzzle.cell_pos_to_index(pos)
+			$cells = $cells.set(index, { state: Shaded }) ?? crash "Solver.connect_shaded: clue outside grid"
+		}
+
+		[{ ..puzzle, cells: $cells }].keep_if(is_valid)
+	}
+}
+
+shaded_components : Puzzle -> List(List(Puzzle.CellPos))
+shaded_components = |puzzle| {
 	shaded = puzzle.cells
 		.map_with_index(|cell, index| { state: cell.state, index })
 		.keep_if(|cell| cell.state == Shaded)
 		.map(|cell| puzzle.cell_index_to_pos(cell.index))
-	components = shaded_components(puzzle, { remaining: shaded, seen: [], acc: [] })
-	if components.len() < 2 or !puzzle.rules.contains(ShadedConnected) {
-		[]
-	} else {
-		forced = components.fold(
-			[],
-			|acc, component| {
-				exits = component.fold(
-					[],
-					|found, pos| {
-						puzzle.orthogonal(pos).fold(
-							found,
-							|unique, next| {
-								if puzzle.cell_at(next).state == Unknown and !unique.contains(next) {
-									unique.append(next)
-								} else {
-									unique
-								}
-							},
-						)
-					},
-				)
-				if exits.len() == 1 {
-					acc.concat(exits.keep_if(|pos| !acc.contains(pos)))
-				} else {
-					acc
+	var $seen = []
+	var $components = []
+
+	for start in shaded {
+		if !$seen.contains(start) {
+			var $component = []
+			var $pending = [start]
+			$seen = $seen.append(start)
+
+			while !$pending.is_empty() {
+				pos = $pending.last() ?? crash "Solver.shaded_components: pending is empty"
+				$pending = $pending.drop_last(1)
+				$component = $component.append(pos)
+
+				for next in puzzle.orthogonal(pos) {
+					if puzzle.cell_at(next).state == Shaded and !$seen.contains(next) {
+						$seen = $seen.append(next)
+						$pending = $pending.append(next)
+					}
 				}
-			},
-		)
-		if forced.is_empty() {
-			[]
-		} else {
-			cells = forced.fold(
-				puzzle.cells,
-				|current, pos| {
-					index = puzzle.cell_pos_to_index(pos)
-					current.set(index, { state: Shaded }) ?? crash "Solver.connect_shaded: clue outside grid"
-				},
-			)
-			[{ ..puzzle, cells }].keep_if(is_valid)
-		}
-	}
-}
-
-shaded_components : Puzzle, { remaining : List(Puzzle.CellPos), seen : List(Puzzle.CellPos), acc : List(List(Puzzle.CellPos)) } -> List(List(Puzzle.CellPos))
-shaded_components = |puzzle, { remaining, seen, acc }|
-	match remaining {
-		[] => acc
-		[pos, .. as rest] =>
-			if seen.contains(pos) {
-				shaded_components(puzzle, { remaining: rest, seen, acc })
-			} else {
-				component = shaded_component(puzzle, { pending: [pos], seen: [pos] })
-				shaded_components(puzzle, {
-					remaining: rest,
-					seen: seen.concat(component),
-					acc: acc.append(component),
-				})
 			}
-	}
 
-shaded_component : Puzzle, { pending : List(Puzzle.CellPos), seen : List(Puzzle.CellPos) } -> List(Puzzle.CellPos)
-shaded_component = |puzzle, { pending, seen }|
-	match pending.last() {
-		Err(ListWasEmpty) => seen
-		Ok(pos) => {
-			fresh = puzzle.orthogonal(pos).keep_if(
-				|next| puzzle.cell_at(next).state == Shaded and !seen.contains(next),
-			)
-			shaded_component(puzzle, {
-				pending: pending.drop_last(1).concat(fresh),
-				seen: seen.concat(fresh),
-			})
+			$components = $components.append($component)
 		}
 	}
+
+	$components
+}
 
 # first strategy that can change the puzzle; a change restarts from the first
 # brute force ends the steps: it guesses, and a step should be a forced deduction
@@ -379,6 +377,12 @@ expect connect_shaded({ ..bridge, rules: [NeighbourCount] }) == []
 
 ## one connected blob has nothing to force
 expect connect_shaded({ ..solved, rules: [ShadedConnected] }) == []
+
+## two shaded blobs form two components
+expect shaded_components(bridge) == [
+	[{ x: 1, y: 0 }],
+	[{ x: 1, y: 2 }],
+]
 
 ## conflicting clue removes all solutions
 expect Solver.solve(
