@@ -12,7 +12,7 @@ import pf.Random exposing [seed_u32!]
 import pf.Stdout
 
 ## number of A4 sheets to generate
-sheet_count = 1
+sheet_count = 5
 
 strategies = [FillClues, ConnectShaded]
 
@@ -34,20 +34,22 @@ star_cell = |byte| if byte == 35 {
 	{ state: Unshaded }
 }
 
-## the fixed 7x7 filled grid: an unshaded five-pointed star inside a shaded border
+## the fixed 9x9 filled grid: an unshaded five-pointed star inside a shaded border
 star : Puzzle
 star = {
-	width: 7,
-	height: 7,
+	width: 9,
+	height: 9,
 	cells: List.join(
 		[
-			"#######",
-			"###.###",
-			"##...##",
-			"#.....#",
-			"##...##",
-			"##.#.##",
-			"#######",
+			"####.####",
+			"####.####",
+			"####.####",
+			"###...###",
+			"#.......#",
+			"###...###",
+			"##..#..##",
+			"#..###..#",
+			"#########",
 		].map(|row| row.to_utf8().map(star_cell)),
 	),
 	clues: [],
@@ -97,7 +99,7 @@ make_puzzle_set! = || {
 		|s| Generator.random_fill({ width: 4, height: 4, seed: s }),
 		strategies,
 	)?
-	big = find_puzzle!("7x7 star", |_| star, strategies)?
+	big = find_puzzle!("9x9 star", |_| star, strategies)?
 	Ok({ small, medium, big })
 }
 
