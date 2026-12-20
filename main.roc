@@ -18,8 +18,8 @@ strategies = [FillClues, ConnectShaded]
 
 Generated : {
 	puzzle : Puzzle,
-	seed : U32,
-	attempts : U32,
+	base_seed : U32,
+	seed_attempts : U32,
 	name : Str,
 	strategy_list : List(Solver.Strategy),
 }
@@ -60,46 +60,86 @@ star = {
 expect star.cells.len() == star.width * star.height
 
 ## retry seeds until the filled grid gives a puzzle for these strategies
-find_puzzle! : Str, (U32 -> Puzzle), List(Solver.Strategy) => Try(Generated, _)
-find_puzzle! = |name, fill_grid, strategy_list| {
+find_puzzle! : {
+	name : Str,
+	fill_grid : U32 -> Puzzle,
+	strategy_list : List(Solver.Strategy),
+	fill_count : U32,
+	seeds_per_fill : U32,
+} => Try(Generated, _)
+find_puzzle! = |{ name, fill_grid, strategy_list, fill_count, seeds_per_fill }| {
 	seed = seed_u32!()?
 	Stdout.line!("${name}: seed ${seed.to_str()}")?
-	var $attempt = 0.U32
-	var $puzzle = fill_grid(seed)
-	while True {
-		$attempt = $attempt + 1
-		filled = fill_grid(seed + $attempt)
-		match Generator.generate_with_seed(filled, { seed: seed + $attempt, strategies: strategy_list }) {
-			Ok(puzzle) => {
-				Stdout.line!("${name}: attempt ${$attempt.to_str()}: unique")?
-				$puzzle = puzzle
-				break
+	var $seed_attempts = 0.U32
+	$result : Try(Puzzle, _) # TODO: Why is this needed?
+	var $result = Err(NoPuzzleFound)
+	for fill_attempt in 0..<fill_count {
+		filled = fill_grid(seed + fill_attempt)
+		for attempt in 0..<seeds_per_fill {
+			$seed_attempts = $seed_attempts + 1
+			match Generator.generate_with_seed(filled, { seed: seed + $seed_attempts, strategies: strategy_list }) {
+				Ok(puzzle) => {
+					Stdout.write!(".")?
+					$result = if $result.is_err() {
+						Ok(puzzle)
+					} else {
+						minimize_clues = |old_puzzle| {
+							if puzzle.clues.len() < old_puzzle.clues.len() {
+								puzzle
+							} else {
+								old_puzzle
+							}
+						}
+						$result.map_ok(minimize_clues)
+					}
+				}
+				Err(NotUnique) => {
+					Stdout.write!("x")?
+					if attempt == 0 {
+						# Don't try again because it is likely a problem with the filled grid
+						break
+					}
+				}
 			}
-			Err(NotUnique) => Stdout.line!("${name}: attempt ${$attempt.to_str()}: not unique")?
 		}
 	}
-	Ok({
-		puzzle: $puzzle,
-		seed: seed + $attempt,
-		attempts: $attempt,
-		name,
-		strategy_list,
-	})
+	Stdout.line!("")?
+	$result.map_ok(
+		|puzzle| {
+			{
+				puzzle: puzzle,
+				base_seed: seed,
+				seed_attempts: $seed_attempts,
+				name,
+				strategy_list,
+			}
+		},
+	)
 }
 
 make_puzzle_set! : () => Try(PuzzleSet, _)
 make_puzzle_set! = || {
-	small = find_puzzle!(
-		"3x3",
-		|s| Generator.random_fill({ width: 3, height: 3, seed: s }),
-		[FillClues],
-	)?
-	medium = find_puzzle!(
-		"4x4",
-		|s| Generator.random_fill({ width: 4, height: 4, seed: s }),
-		strategies,
-	)?
-	big = find_puzzle!("9x9 star", |_| star, strategies)?
+	small = find_puzzle!({
+		name: "3x3",
+		fill_grid: |s| Generator.random_fill({ width: 3, height: 3, seed: s }),
+		strategy_list: [FillClues],
+		fill_count: 100,
+		seeds_per_fill: 10,
+	})?
+	medium = find_puzzle!({
+		name: "4x4",
+		fill_grid: |s| Generator.random_fill({ width: 4, height: 4, seed: s }),
+		strategy_list: strategies,
+		fill_count: 5000,
+		seeds_per_fill: 100,
+	})?
+	big = find_puzzle!({
+		name: "9x9 star",
+		fill_grid: |_| star,
+		strategy_list: strategies,
+		fill_count: 1,
+		seeds_per_fill: 50,
+	})?
 	Ok({ small, medium, big })
 }
 
@@ -164,10 +204,10 @@ sheet_html = |{ sheet_number, left, right }| {
 steps_page : U32, PuzzleSet -> Str
 steps_page = |page_number, { small, medium, big }| {
 	sections = [small, medium, big].map(
-		|{ name, puzzle, seed, attempts, strategy_list }| {
+		|{ name, puzzle, base_seed, seed_attempts, strategy_list }| {
 			steps = Solver.next_steps(puzzle, strategy_list).map(View.to_svg)
 			\\<h2>${name}</h2>
-			\\<p>seed ${seed.to_str()}, ${attempts.to_str()} attempts</p>
+			\\<p>seed ${base_seed.to_str()}, ${seed_attempts.to_str()} attempts</p>
 			\\${Str.join_with(steps, "\n")}
 		},
 	)
