@@ -26,9 +26,9 @@ Generated : {
 
 PuzzleSet : { small : Generated, medium : Generated, big : Generated }
 
-## '#' is byte 35, every other byte is a background cell
+## '#' is a shaded cell, every other byte is a background cell
 star_cell : U8 -> Puzzle.Cell
-star_cell = |byte| if byte == 35 {
+star_cell = |byte| if byte == '#' {
 	{ state: Shaded }
 } else {
 	{ state: Unshaded }
@@ -123,8 +123,8 @@ puzzle_page = |page_number, { small, medium, big }| {
 }
 
 ## one A4 landscape sheet: two A5 pages with a cut line in the middle
-sheet_html : U32, PuzzleSet, PuzzleSet -> Str
-sheet_html = |sheet_number, left, right| {
+sheet_html : { sheet_number : U32, left : PuzzleSet, right : PuzzleSet } -> Str
+sheet_html = |{ sheet_number, left, right }| {
 	left_page = (sheet_number * 2) - 1
 	right_page = sheet_number * 2
 	\\<!doctype html>
@@ -175,8 +175,8 @@ steps_page = |page_number, { small, medium, big }| {
 	\\${Str.join_with(sections, "\n")}
 }
 
-steps_html : U32, PuzzleSet, PuzzleSet -> Str
-steps_html = |sheet_number, left, right| {
+steps_html : { sheet_number : U32, left : PuzzleSet, right : PuzzleSet } -> Str
+steps_html = |{ sheet_number, left, right }| {
 	left_page = (sheet_number * 2) - 1
 	right_page = sheet_number * 2
 	\\<!doctype html>
@@ -204,8 +204,8 @@ main! = |_args| {
 		$sheet_number = $sheet_number + 1
 		left = make_puzzle_set!()?
 		right = make_puzzle_set!()?
-		Path.write_utf8!("output/puzzle${$sheet_number.to_str()}.html", sheet_html($sheet_number, left, right))?
-		Path.write_utf8!("output/steps${$sheet_number.to_str()}.html", steps_html($sheet_number, left, right))?
+		Path.write_utf8!("output/puzzle${$sheet_number.to_str()}.html", sheet_html({ sheet_number: $sheet_number, left, right }))?
+		Path.write_utf8!("output/steps${$sheet_number.to_str()}.html", steps_html({ sheet_number: $sheet_number, left, right }))?
 	}
 	Ok({})
 }

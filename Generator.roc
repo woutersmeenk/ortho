@@ -1,14 +1,8 @@
 import Puzzle
 import Solver
 import rand.Random
-import pf.Random as Pf exposing [seed_u32!]
 
 Generator :: [].{
-	generate! : Puzzle, List(Solver.Strategy) => Try(Puzzle, _)
-	generate! = |solved, strategies| {
-		Ok(generate_with_seed(solved, { seed: seed_u32!()?, strategies })?)
-	}
-
 	generate_with_seed : Puzzle, { seed : U32, strategies : List(Solver.Strategy) } -> Try(Puzzle, [NotUnique])
 	generate_with_seed = |solved, { seed, strategies }| {
 		clues = solved.cells.map_with_index(

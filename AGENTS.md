@@ -28,7 +28,7 @@ Verify after changes with `roc check main.roc && roc test main.roc && roc fmt --
 ## Testing
 
 - Tests are top-level `expect`s beside the code in each module; there is no test directory.
-- `roc main.roc` writes `ortho.html` (gitignored) and retries generation in an unbounded loop until a unique puzzle appears; with the current 7×7 setup that took ~170 attempts. Do not treat that as a hang.
+- `roc main.roc` writes `puzzle1.html`..`puzzle5.html` and `steps1.html`..`steps5.html` under `output/` (gitignored); each puzzle search is bounded to `fill_count × seeds_per_fill` (500 attempts).
 
 ## Commits
 
