@@ -21,7 +21,7 @@ Generator :: [].{
 		requires_all = strategies.len() > 1 and !strategies.contains(BruteForce)
 		if is_unique(clued, strategies) {
 			minimized = minimize(clued, { state: Random.seed(seed), strategies })
-			if !requires_all or is_all_needed(minimized, strategies) {
+			if minimized.clues.len() >= 3 and (!requires_all or is_all_needed(minimized, strategies)) {
 				Ok(minimized)
 			} else {
 				Err(NotUnique)
@@ -111,7 +111,10 @@ expect {
 }
 
 fill_clues_generated : Try(Puzzle, [NotUnique])
-fill_clues_generated = Generator.generate_with_seed(solved, { seed: 1, strategies: [FillClues] })
+fill_clues_generated = Generator.generate_with_seed(solved, { seed: 0, strategies: [FillClues] })
+
+## a puzzle with fewer than three clues is rejected
+expect Generator.generate_with_seed(solved, { seed: 1, strategies: [FillClues] }) == Err(NotUnique)
 
 ## a puzzle can be generated that solves with fill clues alone
 expect {
@@ -137,10 +140,10 @@ expect !is_all_needed(solved, [FillClues, ConnectShaded])
 ## a strategy that solves the puzzle alone is not needed
 expect !is_all_needed(solved, [FillClues])
 
-## minimising keeps the clues a solver actually needs
+## minimising keeps at least three clues
 expect {
 	puzzle = generated?
-	!puzzle.clues.is_empty()
+	puzzle.clues.len() >= 3
 }
 
 ## every clue counts the shaded neighbours in the solution
