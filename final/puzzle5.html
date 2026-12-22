@@ -1,0 +1,640 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>puzzle 5</title>
+    <style>
+      @page { size: A4 landscape; margin: 0; }
+      body { margin: 0; font-family: monospace; }
+      .sheet { width: 297mm; height: 210mm; display: flex; }
+      .a5 { width: 148.5mm; height: 210mm; box-sizing: border-box; padding: 8mm; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .a5 + .a5 { border-left: 0.2mm dotted #e8e8e8; }
+      .title { font-size: 24pt; margin: 0 0 8mm; }
+      .yellow { color: #ffd412; }
+      .green { color: #007549; }
+      .red { color: #e62c31; }
+      .rules { font-size: 9pt; line-height: 1.35; text-align: center; }
+      .pair { margin-top: 4mm; display: flex; align-items: flex-end; justify-content: center; gap: 16mm; }
+      .small { width: 33mm; height: 33mm; }
+      .medium { width: 44mm; height: 44mm; }
+      .star { width: 105mm; height: 105mm; margin-top: 6mm; }
+      .puzzle-set { position: absolute; bottom: 4mm; right: 5mm; font-size: 6pt; color: #ddd; }
+      svg { width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div class="sheet">
+<div class="a5">
+  <h1 class="title"><span class="yellow">Licht</span> in het donker</h1>
+  <div class="rules">
+    <span class="green">Kleur sommige vakjes.</span>
+    <span class="red">Een vakje met een getal geeft aan hoeveel van zijn buurvakjes en zichzelf gekleurd zijn, ook diagonaal.</span>
+    <span class="green">Gekleurde vakjes vormen één geheel via de zijkanten, niet diagonaal.</span>
+  </div>
+  <div class="pair">
+    <div class="small"><svg xmlns="http://www.w3.org/2000/svg"
+  viewBox="-0.04 -0.04 3.08 3.08">
+  <rect x="0.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <text x="2.5" y="0.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">3</text>
+  <text x="1.5" y="1.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">3</text>
+  <text x="0.5" y="2.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">0</text>
+</svg></div>
+    <div class="medium"><svg xmlns="http://www.w3.org/2000/svg"
+  viewBox="-0.04 -0.04 4.08 4.08">
+  <rect x="0.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <text x="0.5" y="0.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">4</text>
+  <text x="2.5" y="1.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">4</text>
+  <text x="3.5" y="3.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">4</text>
+</svg></div>
+  </div>
+  <div class="star"><svg xmlns="http://www.w3.org/2000/svg"
+  viewBox="-0.04 -0.04 9.08 9.08">
+  <rect x="0.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <text x="6.5" y="0.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">6</text>
+  <text x="1.5" y="1.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">9</text>
+  <text x="2.5" y="1.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">9</text>
+  <text x="4.5" y="1.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">6</text>
+  <text x="8.5" y="1.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">6</text>
+  <text x="2.5" y="2.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">8</text>
+  <text x="6.5" y="2.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">8</text>
+  <text x="2.5" y="3.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">5</text>
+  <text x="6.5" y="3.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">5</text>
+  <text x="3.5" y="4.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">2</text>
+  <text x="4.5" y="4.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">0</text>
+  <text x="7.5" y="4.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">7</text>
+  <text x="1.5" y="5.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">6</text>
+  <text x="8.5" y="5.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">5</text>
+  <text x="2.5" y="6.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">4</text>
+  <text x="3.5" y="6.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">4</text>
+  <text x="5.5" y="6.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">4</text>
+  <text x="6.5" y="6.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">4</text>
+  <text x="4.5" y="8.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">6</text>
+</svg></div>
+  <div class="puzzle-set">9</div>
+</div>
+<div class="a5">
+  <h1 class="title"><span class="yellow">Licht</span> in het donker</h1>
+  <div class="rules">
+    <span class="green">Kleur sommige vakjes.</span>
+    <span class="red">Een vakje met een getal geeft aan hoeveel van zijn buurvakjes en zichzelf gekleurd zijn, ook diagonaal.</span>
+    <span class="green">Gekleurde vakjes vormen één geheel via de zijkanten, niet diagonaal.</span>
+  </div>
+  <div class="pair">
+    <div class="small"><svg xmlns="http://www.w3.org/2000/svg"
+  viewBox="-0.04 -0.04 3.08 3.08">
+  <rect x="0.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <text x="0.5" y="1.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">6</text>
+  <text x="2.5" y="1.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">4</text>
+  <text x="2.5" y="2.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">2</text>
+</svg></div>
+    <div class="medium"><svg xmlns="http://www.w3.org/2000/svg"
+  viewBox="-0.04 -0.04 4.08 4.08">
+  <rect x="0.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <text x="1.5" y="0.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">2</text>
+  <text x="2.5" y="1.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">0</text>
+  <text x="2.5" y="3.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">3</text>
+</svg></div>
+  </div>
+  <div class="star"><svg xmlns="http://www.w3.org/2000/svg"
+  viewBox="-0.04 -0.04 9.08 9.08">
+  <rect x="0.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="0.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="1.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="2.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="3.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="4.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="5.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="6.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="7.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="0.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="1.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="2.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="3.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="4.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="5.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="6.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="7.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <rect x="8.0" y="8.0" width="1" height="1"
+    fill="white" stroke="rgb(20.0%, 20.0%, 20.0%)" stroke-width="0.08"/>
+  <text x="1.5" y="0.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">6</text>
+  <text x="2.5" y="1.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">9</text>
+  <text x="3.5" y="1.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">6</text>
+  <text x="5.5" y="1.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">6</text>
+  <text x="7.5" y="1.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">9</text>
+  <text x="1.5" y="2.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">9</text>
+  <text x="7.5" y="2.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">9</text>
+  <text x="2.5" y="3.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">5</text>
+  <text x="6.5" y="3.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">5</text>
+  <text x="3.5" y="4.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">2</text>
+  <text x="4.5" y="4.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">0</text>
+  <text x="5.5" y="4.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">2</text>
+  <text x="0.5" y="5.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">5</text>
+  <text x="8.5" y="5.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">5</text>
+  <text x="2.5" y="6.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">4</text>
+  <text x="5.5" y="6.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">4</text>
+  <text x="6.5" y="6.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">4</text>
+  <text x="4.5" y="8.5" font-size="0.8"
+    font-family="monospace" text-anchor="middle" dominant-baseline="central"
+    fill="black">6</text>
+</svg></div>
+  <div class="puzzle-set">10</div>
+</div>
+    </div>
+  </body>
+</html>
