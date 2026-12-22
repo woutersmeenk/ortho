@@ -187,7 +187,7 @@ sheet_html = |{ sheet_number, left, right }| {
 	\\      .small { width: 33mm; height: 33mm; }
 	\\      .medium { width: 44mm; height: 44mm; }
 	\\      .star { width: 105mm; height: 105mm; margin-top: 6mm; }
-	\\      .puzzle-set { position: absolute; bottom: 4mm; right: 5mm; font-size: 6pt; color: #ddd; }
+	\\      .puzzle-set { position: absolute; bottom: 10mm; right: 10mm; font-size: 6pt; color: #ddd; }
 	\\      svg { width: 100%; height: 100%; }
 	\\    </style>
 	\\  </head>
